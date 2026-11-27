@@ -62,6 +62,20 @@
     window.addEventListener("pageshow", () => { document.getElementById("loading").hidden = true; sync(); });
   }
 
+  // ---------- Trang ket qua: chinh nguong confidence roi phan tich lai ----------
+  const reForm = document.getElementById("reanalyze-form");
+  if (reForm) {
+    const conf = document.getElementById("conf");
+    conf.addEventListener("input", () => {
+      document.getElementById("conf-value").textContent = Number(conf.value).toFixed(2);
+    });
+    reForm.addEventListener("submit", () => {
+      const btn = reForm.querySelector("button");
+      btn.disabled = true;
+      btn.textContent = "Đang phân tích…";
+    });
+  }
+
   // ---------- Trang ket qua: bam anh de phong to ----------
   const lightbox = document.getElementById("lightbox");
   if (lightbox) {

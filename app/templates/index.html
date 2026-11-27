@@ -30,9 +30,10 @@
       <input type="text" name="case_name" maxlength="100" placeholder="VD: Xe 30A-123.45 – va chạm đuôi xe">
     </label>
     <label class="field">
-      <span>Ngưỡng confidence: <b id="conf-value">0.25</b></span>
-      <input id="conf" type="range" name="conf" min="0.05" max="0.9" step="0.05" value="0.25">
-      <small class="muted">Thấp hơn → phát hiện nhiều vùng hơn nhưng dễ báo nhầm.</small>
+      <span>Ngưỡng confidence: <b id="conf-value">{{ '%.2f'|format(default_conf) }}</b></span>
+      <input id="conf" type="range" name="conf" min="0.05" max="0.9" step="0.05" value="{{ default_conf }}">
+      <small class="muted">Ngưỡng thấp nhất để hiển thị. Vùng từ ngưỡng này đến dưới 0.25 được đánh dấu
+        <b>nghi ngờ</b> (nét đứt) và không tính vào mức độ chính; vùng ≥ 0.25 là <b>chắc chắn</b>.</small>
     </label>
   </div>
   <p class="note">Các ảnh trong một lần tải lên được coi là <b>cùng một trường hợp</b> do bạn chủ động nhóm.
@@ -47,7 +48,7 @@
     {% for c in cases %}
     <a class="recent-item" href="{{ url_for('case', case_id=c.case_id) }}">
       {% set first = (c.images | selectattr('result', 'defined') | list) %}
-      {% if first %}<img src="{{ url_for('static', filename='results/' ~ c.case_id ~ '/' ~ first[0].result) }}" alt="">{% endif %}
+      {% if first %}<img src="{{ url_for('static', filename='results/' ~ c.case_id ~ '/' ~ first[0].result) }}?v={{ c.updated_at|urlencode }}" alt="">{% endif %}
       <div>
         <b>{{ c.case_name }}</b>
         <div class="muted small">{{ c.created_at }} · {{ c.summary.n_images }} ảnh · {{ c.summary.n_regions }} vùng</div>

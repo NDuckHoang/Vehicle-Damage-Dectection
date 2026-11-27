@@ -23,3 +23,10 @@ app/static/results/
 reports/dataset_stats.csv
 # Phieu cham chua anh VehiDE (tao lai bang scripts/subjective_prepare.py)
 subjective/phieu_danh_gia.html
+
+# Phieu gan nhan chua anh VehiDE (tao lai bang scripts/label_severity.py)
+labeling/*/gan_nhan.html
+labeling/wide_images/
+models/trained/smoke_v8s/
+# Dataset bo phan xe (Ultralytics tu tai)
+datasets/

@@ -27,7 +27,7 @@ from services import detection as det  # noqa: E402
 VAL_IMG = PROJECT_ROOT / "dataset" / "images" / "val"
 OUT_DIR = PROJECT_ROOT / "subjective"
 TEMPLATE_DIR = PROJECT_ROOT / "app" / "templates"
-CONF = 0.25
+CONF = det.DEFAULT_CONF  # nguong dung chung voi web demo
 BUCKETS = ["Nhẹ", "Trung bình", "Nặng", "Không phát hiện hư hỏng"]
 
 
@@ -76,7 +76,9 @@ def main():
     sample, form_items = [], []
     for i, (path, img, res) in enumerate(items, start=1):
         image_id = f"A{i:02d}"
-        regions = [{"class": g["class"], "class_vi": g["class_vi"], "confidence": g["confidence"],
+        regions = [{"class": g["class"], "suspect": g.get("suspect", False),
+                    "class_vi": g["class_vi"] + (" – nghi ngờ" if g.get("suspect") else ""),
+                    "confidence": g["confidence"],
                     "area_pct": round(g["area_ratio"] * 100, 2), "level": g["severity"]["level_name"]}
                    for g in res["regions"]]
         sample.append({"image_id": image_id, "filename": path.name,

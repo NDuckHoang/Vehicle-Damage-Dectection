@@ -18,6 +18,10 @@ Phuong phap (3 tang):
 3) Ca truong hop nhieu anh (nguoi dung tu nhom): muc = muc nang nhat trong cac anh.
    KHONG loai bo vung trung lap giua cac anh (khong co phuong phap doi chieu tin cay).
 
+LUAT DANG DUNG: trong so, he so dien tich, diem cat va buoc tang muc duoc CHINH theo nhan cua
+nhom (scripts/tune_severity_rules.py) va luu o khoa "rules" trong severity_config.json;
+cac so o tren chi la luat ban dau (DEFAULT_RULES).
+
 Cac nguong p50/p90 duoc tinh tu nhan that va luu vao severity_config.json:
     python app/services/severity.py --calibrate
 """
@@ -100,27 +104,54 @@ def load_config():
 # ----------------------------------------------------------------------------
 # Luat uoc luong muc do
 # ----------------------------------------------------------------------------
-def score_to_level(score):
-    """Doi diem (1..5) ra chi so muc: 0=Nhe, 1=Trung binh, 2=Nang."""
-    if score <= 2:
+# Tham so luat mac dinh (luat ban dau). Neu severity_config.json co khoa "rules"
+# (do scripts/tune_severity_rules.py chinh theo nhan cua nhom) thi dung "rules".
+DEFAULT_RULES = {"type_weight": TYPE_WEIGHT, "area_scale": 1.0, "cut_light": 2, "cut_medium": 3, "escalate": True}
+
+
+def get_rules(cfg):
+    return {**DEFAULT_RULES, **cfg.get("rules", {})}
+
+
+def expert_heavy(severity, classes_all, cfg):
+    """
+    Quy tac CHUYEN GIA (dat bang tay, khong hoc tu nhan): xe co nhieu loai hu hong cung luc
+    va co mat bo phan -> Nang. Dem ca vung nghi ngo. Cau hinh: rules.expert_heavy trong
+    severity_config.json; xoa khoa nay de tat. Muc dich: anh chup toan xe bi dam nang ma model
+    chi chac chan vai vung nho (xem reports/rule_tuning.md).
+    """
+    rule = get_rules(cfg).get("expert_heavy")
+    types = set(classes_all)
+    if not rule or severity["level"] == 2 or len(types) < rule["min_types"] or rule["require"] not in types:
+        return severity
+    reason = (f"Quy tắc chuyên gia: {len(types)} loại hư hỏng khác nhau (kể cả vùng nghi ngờ) "
+              f"và có {rule['require']} → Nặng")
+    return {"level": 2, "level_name": LEVELS[2], "reasons": severity["reasons"] + [reason]}
+
+
+def score_to_level(score, rules=DEFAULT_RULES):
+    """Doi diem ra chi so muc: 0=Nhe, 1=Trung binh, 2=Nang."""
+    if score <= rules["cut_light"]:
         return 0
-    if score == 3:
+    if score <= rules["cut_medium"]:
         return 1
     return 2
 
 
 def region_severity(class_name, area_ratio, cfg):
     """Muc do cua 1 vung hu hong. area_ratio = dien tich mask / dien tich anh."""
+    rules = get_rules(cfg)
     th = cfg["classes"][class_name]
-    if area_ratio <= th["p50"]:
+    s = rules["area_scale"]  # >1: can vung lon hon moi bi coi la "vua"/"lon"
+    if area_ratio <= th["p50"] * s:
         area_level = 0
-    elif area_ratio <= th["p90"]:
+    elif area_ratio <= th["p90"] * s:
         area_level = 1
     else:
         area_level = 2
-    weight = TYPE_WEIGHT[class_name]
+    weight = rules["type_weight"][class_name]
     score = weight + area_level
-    level = score_to_level(score)
+    level = score_to_level(score, rules)
     return {
         "level": level, "level_name": LEVELS[level], "score": score,
         "type_weight": weight, "area_level": AREA_NAMES[area_level],
@@ -146,7 +177,7 @@ def image_severity(regions, total_area_ratio, cfg):
         why.append(f"tổng diện tích {total_area_ratio * 100:.1f}% ảnh > {im['total_area_p90'] * 100:.1f}%")
     if len(regions) > im["region_count_p90"]:
         why.append(f"{len(regions)} vùng > {im['region_count_p90']} vùng")
-    if why and level < 2:
+    if why and level < 2 and get_rules(cfg)["escalate"]:
         level += 1
         reasons.append("Hư hỏng lan rộng (" + "; ".join(why) + ", vượt p90 của dataset) → tăng 1 mức")
     return {"level": level, "level_name": LEVELS[level], "reasons": reasons}

@@ -35,7 +35,7 @@ VAL_IMG = PROJECT_ROOT / "dataset" / "images" / "val"
 VAL_LBL = PROJECT_ROOT / "dataset" / "labels" / "val"
 OUT_DIR = PROJECT_ROOT / "results" / "severity"
 REPORT = PROJECT_ROOT / "reports" / "severity_analysis.md"
-CONF = 0.25
+CONF = det.DEFAULT_CONF  # nguong dung chung voi web demo
 NONE = "Không phát hiện"
 
 
@@ -47,7 +47,8 @@ def assess(polys_by_class, cfg):
         r["class"] = cls
         regions.append(r)
     total = sv.union_area_ratio([p for _, p in polys_by_class]) if polys_by_class else 0.0
-    return sv.image_severity(regions, total, cfg), regions
+    sev = sv.expert_heavy(sv.image_severity(regions, total, cfg), [c for c, _ in polys_by_class], cfg)
+    return sev, regions  # cung dinh nghia voi web (ke ca quy tac chuyen gia)
 
 
 def main():
@@ -142,7 +143,7 @@ def main():
          "## 1. Ngưỡng diện tích (tính từ nhãn tập train)", "",
          "| Class | Trọng số loại | Số vùng | p50 (% ảnh) | p90 (% ảnh) |", "|---|---|---|---|---|"]
     for c, t in cfg["classes"].items():
-        L.append(f"| {c} | {sv.TYPE_WEIGHT[c]} | {t['n']} | {t['p50'] * 100:.2f} | {t['p90'] * 100:.2f} |")
+        L.append(f"| {c} | {sv.get_rules(cfg)['type_weight'][c]} | {t['n']} | {t['p50'] * 100:.2f} | {t['p90'] * 100:.2f} |")
     L += ["", f"Ngưỡng lan rộng cấp ảnh: tổng diện tích > {cfg['image']['total_area_p90'] * 100:.1f}% ảnh "
               f"hoặc số vùng > {cfg['image']['region_count_p90']}.", "",
           "## 2. Phân bố mức độ cấp ảnh", "",

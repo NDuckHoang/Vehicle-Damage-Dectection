@@ -9,7 +9,8 @@ Cac trang:
     GET  /                          trang chu: upload nhieu anh cua 1 truong hop
     POST /analyze                   xu ly anh -> chuyen sang trang ket qua
     GET  /case/<case_id>            trang ket qua + bao cao
-    GET  /case/<case_id>/download/<html|csv|json>   tai bao cao
+    POST /case/<case_id>/reanalyze  chay lai voi nguong confidence moi (dung anh da luu)
+    GET  /case/<case_id>/download/csv   tai bang cac vung hu hong
 """
 import re
 from pathlib import Path
@@ -21,7 +22,7 @@ from services import detection, report
 
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 MAX_FILES = 10
-DOWNLOADS = {"html": "report.html", "csv": "regions.csv", "json": "report.json"}
+DOWNLOADS = {"csv": "regions.csv"}
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 60 * 1024 * 1024  # tong dung luong upload toi da 60MB
@@ -41,7 +42,7 @@ def recent_cases(limit=6):
 @app.route("/")
 def index():
     return render_template("index.html", cases=recent_cases(), max_files=MAX_FILES,
-                           allowed=", ".join(sorted(ALLOWED_EXT)))
+                           allowed=", ".join(sorted(ALLOWED_EXT)), default_conf=detection.DEFAULT_CONF)
 
 
 @app.route("/analyze", methods=["POST"])
@@ -66,14 +67,17 @@ def analyze():
     if not images:
         return redirect(url_for("index"))
 
-    try:
-        conf = min(max(float(request.form.get("conf", 0.25)), 0.05), 0.95)
-    except ValueError:
-        conf = 0.25
     case_name = request.form.get("case_name", "").strip()[:100]
-
-    rep = report.process_case(images, case_name=case_name, conf=conf)
+    rep = report.process_case(images, case_name=case_name, conf=read_conf())
     return redirect(url_for("case", case_id=rep["case_id"]))
+
+
+def read_conf():
+    """Nguong confidence tu form, gioi han 0.05-0.95."""
+    try:
+        return min(max(float(request.form.get("conf", detection.DEFAULT_CONF)), 0.05), 0.95)
+    except ValueError:
+        return detection.DEFAULT_CONF
 
 
 def _check_case_id(case_id):
@@ -88,7 +92,16 @@ def case(case_id):
     rep = report.load_report(case_id)
     if rep is None:
         abort(404)
-    return render_template("result.html", r=rep, class_colors=detection.CLASS_COLORS)
+    return render_template("result.html", r=rep, class_colors=detection.CLASS_COLORS,
+                           confirm_conf=detection.CONFIRM_CONF)
+
+
+@app.route("/case/<case_id>/reanalyze", methods=["POST"])
+def reanalyze(case_id):
+    _check_case_id(case_id)
+    if report.reanalyze_case(case_id, read_conf()) is None:
+        abort(404)
+    return redirect(url_for("case", case_id=case_id))
 
 
 @app.route("/case/<case_id>/download/<fmt>")
@@ -119,6 +132,13 @@ def bgr2hex(bgr):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Web demo uoc luong hu hong phuong tien")
+    parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="0.0.0.0 de may khac cung mang LAN truy cap duoc")
+    args = parser.parse_args()
     print("Đang nạp model ...")
     detection.load_model()  # nap truoc de bao loi som neu thieu model
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host=args.host, port=args.port, debug=False)

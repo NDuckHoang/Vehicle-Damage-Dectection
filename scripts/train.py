@@ -48,6 +48,8 @@ def parse_args():
     p.add_argument("--device", default="auto", help="auto | 0 | cpu")
     p.add_argument("--fraction", type=float, default=1.0, help="ti le du lieu train (de chay thu)")
     p.add_argument("--name", default=None, help="ten thu muc ket qua")
+    p.add_argument("--data", default=str(DATA_YAML),
+                   help="file data.yaml (vd carparts-seg.yaml de train model nhan dien bo phan xe)")
     p.add_argument("--resume", default=None, help="duong dan last.pt de train tiep")
     p.add_argument("--skip-check", action="store_true", help="bo qua validate_dataset.py")
     return p.parse_args()
@@ -99,7 +101,7 @@ def main():
         model.train(resume=True, device=device)
         return
 
-    if not args.skip_check:
+    if not args.skip_check and Path(args.data) == DATA_YAML:  # chi kiem tra dataset VehiDE
         check_dataset()
 
     weights = get_pretrained(args.model)
@@ -108,7 +110,7 @@ def main():
 
     start = time.time()
     model.train(
-        data=str(DATA_YAML),
+        data=args.data,
         epochs=args.epochs,
         imgsz=args.imgsz,
         batch=args.batch,

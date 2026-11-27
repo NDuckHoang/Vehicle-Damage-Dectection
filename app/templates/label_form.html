@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gán nhãn mức độ – {{ set_name }}</title>
+<style>
+ body{font-family:"Segoe UI",Arial,sans-serif;max-width:900px;margin:auto;padding:16px;color:#18212d;line-height:1.45}
+ img{display:block;max-width:100%;max-height:60vh;margin:8px auto;border-radius:8px}
+ button,input{font:inherit;padding:10px 14px;border:1px solid #ccd3dd;border-radius:8px;background:#fff;color:#18212d;cursor:pointer;margin:3px}
+ button.sel{background:#1f5eff;color:#fff;border-color:#1f5eff} .muted{color:#667085;font-size:13px}
+</style></head><body>
+<h2>Gán nhãn mức độ hư hỏng ({{ set_name }})</h2>
+<p class="muted"><b>0 Không hư hỏng</b> · <b>1 Nhẹ</b>: chỉ cần sơn, đánh bóng · <b>2 Trung bình</b>: gò, sơn hoặc thay chi tiết nhỏ ·
+<b>3 Nặng</b>: thay bộ phận lớn hoặc không an toàn để chạy · <b>S Không đánh giá được</b>.<br>
+Phím tắt: 0–3, S, ← →. Tự chấm, không bàn với nhau. Bài làm được lưu tạm trên trình duyệt.</p>
+<label>Tên người gán: <input id="rater" maxlength="40"></label>
+<div id="pos"></div><img id="img" alt="Ảnh cần gán nhãn"><div id="btns"></div>
+<p><button id="prev">← Trước</button><button id="next">Sau →</button><button id="save">⬇ Tải file CSV</button></p>
+<script>
+const SET = {{ set_name|tojson }}, ITEMS = {{ items|tojson }};
+const CHOICES = [["0","0 Không hư hỏng"],["1","1 Nhẹ"],["2","2 Trung bình"],["3","3 Nặng"],["S","S Không đánh giá được"]];
+const $ = id => document.getElementById(id), KEY = "label_" + SET;
+let ans = {}, i = 0;
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { ans = d.ans; $("rater").value = d.rater; } } catch (e) {}
+function keep() { try { localStorage.setItem(KEY, JSON.stringify({ans, rater: $("rater").value})); } catch (e) {} }
+function render() {
+  const it = ITEMS[i];
+  $("pos").textContent = `Ảnh ${i + 1}/${ITEMS.length} · đã gán ${Object.keys(ans).length}`;
+  $("img").src = it.src;
+  $("btns").innerHTML = "";
+  for (const [v, t] of CHOICES) {
+    const b = document.createElement("button");
+    b.textContent = t; b.className = ans[it.id] === v ? "sel" : ""; b.onclick = () => pick(v);
+    $("btns").appendChild(b);
+  }
+}
+function go(d) { i = Math.min(Math.max(i + d, 0), ITEMS.length - 1); render(); }
+function pick(v) { ans[ITEMS[i].id] = v; keep(); go(1); }
+$("prev").onclick = () => go(-1); $("next").onclick = () => go(1); $("rater").oninput = keep;
+document.onkeydown = e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toUpperCase();
+  if (CHOICES.some(c => c[0] === k)) pick(k);
+  else if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1);
+};
+$("save").onclick = () => {
+  const name = $("rater").value.trim().replace(/[",\r\n]/g, "");
+  if (!name) return alert("Nhập tên người gán trước.");
+  const left = ITEMS.length - Object.keys(ans).length;
+  if (left && !confirm(`Còn ${left} ảnh chưa gán. Vẫn tải?`)) return;
+  const csv = "rater,image,label\r\n" + ITEMS.filter(t => t.id in ans).map(t => `${name},${t.id},${ans[t.id]}`).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type: "text/csv"}));
+  a.download = `${SET}_${name}.csv`; a.click();
+};
+render();
+</script></body></html>

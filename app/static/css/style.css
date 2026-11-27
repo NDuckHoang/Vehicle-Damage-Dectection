@@ -73,6 +73,9 @@ h1 { font-size: 26px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 0 0 12px;
 /* Trang ket qua */
 .result-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 .downloads { display: flex; gap: 8px; flex-wrap: wrap; }
+.reanalyze { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: 12px;
+  padding: 12px 14px; background: #f6f8fb; border-radius: 10px; }
+.reanalyze .field { flex: 1; min-width: 220px; }
 .cards { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; margin: 16px 0; }
 .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .card .k { font-size: 12px; color: var(--muted); } .card .v { font-size: 24px; font-weight: 700; }
@@ -100,6 +103,22 @@ th { background: #f6f8fb; font-size: 13px; color: var(--muted); font-weight: 600
 .conf { width: 60px; height: 6px; background: #eef1f5; border-radius: 3px; overflow: hidden; display: inline-block; margin-right: 6px; vertical-align: middle; }
 .conf span { display: block; height: 100%; background: var(--primary); }
 .reasons { color: var(--muted); margin: 10px 0 0; padding-left: 18px; }
+
+/* Can kiem tra thu cong */
+.review-box { background: #fdecec; border: 1px solid #f5c2c2; border-left: 4px solid var(--heavy);
+  border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.review-box ul { margin: 6px 0 0; padding-left: 20px; }
+.review-ok { background: #e8f6ee; border-left: 4px solid var(--light); border-radius: 8px;
+  padding: 8px 14px; margin: 12px 0; font-size: 14px; }
+.review-list { color: #9b1c1c; margin: 4px 0 10px; padding-left: 4px; list-style: none; }
+
+/* Vung nghi ngo (confidence thap) */
+.card .k2 { font-size: 13px; margin-top: 4px; color: rgba(255, 255, 255, .92); }
+tr.suspect td { color: var(--muted); }
+tr.suspect .badge { opacity: .55; }
+.tag-suspect { display: inline-block; margin-left: 6px; padding: 0 8px; border: 1px dashed var(--muted);
+  border-radius: 10px; font-size: 11px; color: var(--muted); }
+.suspect-note { border-left-color: var(--none); background: #f4f6f9; }
 
 /* Lop phu khi dang xu ly + xem anh lon */
 .loading { position: fixed; inset: 0; background: rgba(15, 27, 51, .75); color: #fff; display: flex; flex-direction: column;

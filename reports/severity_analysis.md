@@ -19,13 +19,13 @@ VehiDE **không có nhãn mức độ**, nên mức độ được ước lượ
 
 | Class | Trọng số loại | Số vùng | p50 (% ảnh) | p90 (% ảnh) |
 |---|---|---|---|---|
-| Dent | 2 | 4709 | 3.08 | 19.75 |
-| Scratch | 1 | 12266 | 0.53 | 7.19 |
-| Broken glass | 3 | 1824 | 25.56 | 84.33 |
+| Dent | 1 | 4709 | 3.08 | 19.75 |
+| Scratch | 0 | 12266 | 0.53 | 7.19 |
+| Broken glass | 1 | 1824 | 25.56 | 84.33 |
 | Lost part | 3 | 2370 | 10.61 | 48.23 |
-| Punctured | 2 | 2006 | 0.32 | 4.89 |
-| Torn | 2 | 4545 | 0.70 | 5.83 |
-| Broken light | 3 | 2324 | 3.38 | 24.08 |
+| Punctured | 0 | 2006 | 0.32 | 4.89 |
+| Torn | 0 | 4545 | 0.70 | 5.83 |
+| Broken light | 0 | 2324 | 3.38 | 24.08 |
 
 Ngưỡng lan rộng cấp ảnh: tổng diện tích > 50.9% ảnh hoặc số vùng > 5.
 
@@ -33,22 +33,22 @@ Ngưỡng lan rộng cấp ảnh: tổng diện tích > 50.9% ảnh hoặc số 
 
 | Mức | Từ nhãn thật | Từ dự đoán |
 |---|---|---|
-| Nhẹ | 413 (17.8%) | 384 (16.5%) |
-| Trung bình | 963 (41.4%) | 794 (34.2%) |
-| Nặng | 948 (40.8%) | 843 (36.3%) |
-| Không phát hiện | 0 (0.0%) | 303 (13.0%) |
+| Nhẹ | 1367 (58.8%) | 1104 (47.5%) |
+| Trung bình | 534 (23.0%) | 492 (21.2%) |
+| Nặng | 423 (18.2%) | 426 (18.3%) |
+| Không phát hiện | 0 (0.0%) | 302 (13.0%) |
 
 ## 3. Mức độ từng vùng theo loại hư hỏng (nhãn thật)
 
 | | Nhẹ | Trung bình | Nặng |
 |---|---|---|---|
-| Broken glass | 0 | 223 | 174 |
-| Broken light | 0 | 219 | 239 |
-| Dent | 458 | 400 | 114 |
-| Lost part | 0 | 224 | 224 |
-| Punctured | 225 | 151 | 41 |
-| Scratch | 2113 | 267 | 0 |
-| Torn | 499 | 376 | 88 |
+| Broken glass | 298 | 99 | 0 |
+| Broken light | 447 | 11 | 0 |
+| Dent | 630 | 318 | 24 |
+| Lost part | 0 | 0 | 448 |
+| Punctured | 394 | 23 | 0 |
+| Scratch | 2244 | 136 | 0 |
+| Torn | 930 | 33 | 0 |
 
 ## 4. Nhất quán giữa mức từ nhãn thật và từ dự đoán
 
@@ -56,13 +56,13 @@ Hàng: mức tính từ nhãn thật. Cột: mức tính từ dự đoán của 
 
 | | Nhẹ | Trung bình | Nặng | Không phát hiện |
 |---|---|---|---|---|
-| Nhẹ | 258 | 45 | 10 | 100 |
-| Trung bình | 94 | 581 | 127 | 161 |
-| Nặng | 32 | 168 | 706 | 42 |
+| Nhẹ | 945 | 134 | 53 | 235 |
+| Trung bình | 113 | 339 | 43 | 39 |
+| Nặng | 46 | 19 | 330 | 28 |
 
-- Trùng khớp chính xác: **66.5%** số ảnh.
-- Lệch không quá 1 mức (không tính ảnh bị bỏ sót): 85.2%.
-- Dự đoán thấp hơn: 294 ảnh; cao hơn: 182 ảnh; model không phát hiện gì: 303 ảnh.
+- Trùng khớp chính xác: **69.4%** số ảnh.
+- Lệch không quá 1 mức (không tính ảnh bị bỏ sót): 82.7%.
+- Dự đoán thấp hơn: 178 ảnh; cao hơn: 230 ảnh; model không phát hiện gì: 302 ảnh.
 
 Lưu ý: bảng này **không** đo độ chính xác của mức độ (không có nhãn severity thật), chỉ đo mức ảnh hưởng của sai số model lên kết quả ước lượng.
 

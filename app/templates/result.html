@@ -6,24 +6,49 @@
   <div class="result-head">
     <div>
       <h1>{{ r.case_name }}</h1>
-      <p class="muted small">Mã {{ r.case_id }} · {{ r.created_at }} · Ngưỡng confidence {{ r.conf_threshold }}</p>
+      <p class="muted small">Mã {{ r.case_id }} · {{ r.created_at }}{% if r.updated_at %} · phân tích lại lúc {{ r.updated_at }}{% endif %}</p>
     </div>
     <div class="downloads">
-      <a class="btn btn-primary" href="{{ url_for('download', case_id=r.case_id, fmt='html') }}">⬇ Báo cáo (HTML)</a>
       <a class="btn" href="{{ url_for('download', case_id=r.case_id, fmt='csv') }}">⬇ Bảng vùng (CSV)</a>
-      <a class="btn" href="{{ url_for('download', case_id=r.case_id, fmt='json') }}">⬇ JSON</a>
     </div>
   </div>
 
+  <form id="reanalyze-form" class="reanalyze" method="post" action="{{ url_for('reanalyze', case_id=r.case_id) }}">
+    <label class="field">
+      <span>Ngưỡng confidence: <b id="conf-value">{{ '%.2f'|format(r.conf_threshold) }}</b>
+        <span class="muted small">(vùng dưới {{ confirm_conf }} là nghi ngờ)</span></span>
+      <input id="conf" type="range" name="conf" min="0.05" max="0.9" step="0.05" value="{{ r.conf_threshold }}">
+    </label>
+    <button class="btn btn-primary" type="submit">Phân tích lại</button>
+  </form>
+
   <div class="cards">
     <div class="card card-main lv-bg-{{ s.level if s.level is not none else 'none' }}">
-      <div class="k">Mức độ ước lượng chung</div>
+      <div class="k">Mức độ ước lượng chung (vùng chắc chắn)</div>
       <div class="v">{{ s.level_name }}</div>
+      {% if s.n_suspect %}
+      <div class="k2">Nếu tính cả {{ s.n_suspect }} vùng nghi ngờ: <b>{{ s.level_all_name }}</b></div>
+      {% endif %}
     </div>
     <div class="card"><div class="k">Ảnh hợp lệ / tổng</div><div class="v">{{ s.n_valid_images }} / {{ s.n_images }}</div></div>
     <div class="card"><div class="k">Ảnh có hư hỏng</div><div class="v">{{ s.n_images_with_damage }}</div></div>
-    <div class="card"><div class="k">Tổng số vùng</div><div class="v">{{ s.n_regions }}</div></div>
+    <div class="card"><div class="k">Vùng chắc chắn</div><div class="v">{{ s.n_regions }}</div>
+      {% if s.n_suspect %}<div class="k">+ {{ s.n_suspect }} vùng nghi ngờ</div>{% endif %}</div>
   </div>
+  {% if s.n_suspect %}
+  <p class="note suspect-note"><b>Vùng nghi ngờ</b> (viền <b>nét đứt</b>, nhãn có dấu <b>?</b>) là vùng model phát hiện với
+    độ tin cậy thấp (từ {{ (r.conf_threshold * 100) | round | int }}% đến dưới 25%). Chúng được hiển thị để tránh bỏ sót hư hỏng,
+    nhưng <b>không tính vào mức độ chính</b> vì có thể là báo nhầm. Hãy xem ảnh để tự xác nhận.</p>
+  {% endif %}
+
+  {% if s.review %}
+  <div class="review-box">
+    <b>⚠ Cần kiểm tra thủ công</b>
+    <ul>{% for x in s.review %}<li>{{ x }}</li>{% endfor %}</ul>
+  </div>
+  {% elif s.review is defined %}
+  <div class="review-ok">✓ Không có dấu hiệu cần kiểm tra thủ công (vẫn chỉ là ước lượng thử nghiệm).</div>
+  {% endif %}
 
   {% if s.damage_types %}
   <div class="summary-grid">
@@ -52,6 +77,27 @@
     </div>
   </div>
   {% endif %}
+  {% if s.by_part %}
+  <h3>Hư hỏng theo bộ phận (hợp nhất các góc chụp)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Bộ phận</th><th>Loại hư hỏng (số vùng)</th><th>Thấy ở ảnh</th><th>Mức cao nhất</th></tr></thead>
+      <tbody>
+      {% for p in s.by_part %}
+        <tr>
+          <td><b>{{ p.part }}</b></td>
+          <td>{% for t, n in p.types.items() %}{{ t }} ({{ n }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+          <td>{% for i in p.images %}<a href="#img-{{ i }}">ảnh {{ i }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+          <td><span class="badge lv-{{ p.level }}">{{ p.level_name }}</span>
+            {% if p.conflict %}<span class="tag-suspect">các ảnh chênh nhau ≥ 2 mức</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Chỉ tính vùng chắc chắn. Cùng một bộ phận thấy ở nhiều ảnh có thể là cùng một vết hư hỏng hoặc các vết khác nhau;
+    hệ thống không khẳng định đã loại bỏ vùng trùng lặp.</p>
+  {% endif %}
   <p class="note">{{ s.note }}</p>
 </section>
 
@@ -61,6 +107,13 @@
     <h2>Góc chụp {{ im.index }} <span class="muted small">{{ im.filename }}</span></h2>
     <span class="badge lv-{{ im.severity.level if im.severity.level is not none else 'none' }}">{{ im.severity.level_name }}</span>
   </div>
+  {% if im.severity_all %}
+  <p class="small muted">Có {{ im.n_suspect }} vùng nghi ngờ. Nếu tính cả vùng nghi ngờ:
+    <span class="badge lv-{{ im.severity_all.level }}">{{ im.severity_all.level_name }}</span></p>
+  {% endif %}
+  {% if im.review %}
+  <ul class="review-list small">{% for x in im.review %}<li>⚠ {{ x }}</li>{% endfor %}</ul>
+  {% endif %}
 
   {% if im.error %}
     <div class="alert alert-error">{{ im.error }}</div>
@@ -68,11 +121,11 @@
     {% for w in im.quality_warnings %}<div class="alert alert-warning">⚠ {{ w }}</div>{% endfor %}
     <div class="compare">
       <figure>
-        <img class="zoomable" src="{{ url_for('static', filename='results/' ~ r.case_id ~ '/' ~ im.original) }}" alt="Ảnh gốc">
+        <img class="zoomable" src="{{ url_for('static', filename='results/' ~ r.case_id ~ '/' ~ im.original) }}?v={{ r.updated_at|urlencode }}" alt="Ảnh gốc">
         <figcaption>Ảnh gốc · {{ im.width }}×{{ im.height }} px</figcaption>
       </figure>
       <figure>
-        <img class="zoomable" src="{{ url_for('static', filename='results/' ~ r.case_id ~ '/' ~ im.result) }}" alt="Kết quả phân đoạn">
+        <img class="zoomable" src="{{ url_for('static', filename='results/' ~ r.case_id ~ '/' ~ im.result) }}?v={{ r.updated_at|urlencode }}" alt="Kết quả phân đoạn">
         <figcaption>Segmentation mask · tổng diện tích hư hỏng {{ '%.2f'|format(im.total_area_ratio * 100) }}% ảnh</figcaption>
       </figure>
     </div>
@@ -80,12 +133,15 @@
     {% if im.regions %}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>#</th><th>Loại hư hỏng</th><th>Confidence</th><th>Diện tích mask</th><th>Mức độ</th><th>Căn cứ ước lượng</th></tr></thead>
+        {% set has_part = im.regions | selectattr('part', 'defined') | list %}
+        <thead><tr><th>#</th><th>Loại hư hỏng</th>{% if has_part %}<th>Bộ phận</th>{% endif %}<th>Confidence</th><th>Diện tích mask</th><th>Mức độ</th><th>Căn cứ ước lượng</th></tr></thead>
         <tbody>
         {% for g in im.regions %}
-          <tr>
+          <tr{% if g.suspect %} class="suspect"{% endif %}>
             <td>{{ g.id }}</td>
-            <td><span class="dot" style="background: {{ class_colors[g.class] | bgr2hex }}"></span>{{ g.class_vi }} <span class="muted small">({{ g.class }})</span></td>
+            <td><span class="dot" style="background: {{ class_colors[g.class] | bgr2hex }}"></span>{{ g.class_vi }} <span class="muted small">({{ g.class }})</span>
+              {% if g.suspect %}<span class="tag-suspect">Nghi ngờ</span>{% endif %}</td>
+            {% if has_part %}<td>{{ g.part }}</td>{% endif %}
             <td><div class="conf"><span style="width: {{ (g.confidence * 100) | round }}%"></span></div>{{ '%.0f'|format(g.confidence * 100) }}%</td>
             <td>{{ '{:,}'.format(g.area_px) }} px<br><span class="muted small">{{ '%.2f'|format(g.area_ratio * 100) }}% ảnh</span></td>
             <td><span class="badge lv-{{ g.severity.level }}">{{ g.severity.level_name }}</span></td>

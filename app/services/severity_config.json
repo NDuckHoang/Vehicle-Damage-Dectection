@@ -41,5 +41,25 @@
     "n": 11621,
     "total_area_p90": 0.509087,
     "region_count_p90": 5
+  },
+  "rules": {
+    "type_weight": {
+      "Scratch": 0,
+      "Dent": 1,
+      "Torn": 0,
+      "Punctured": 0,
+      "Broken light": 0,
+      "Broken glass": 1,
+      "Lost part": 3
+    },
+    "area_scale": 2.0,
+    "cut_light": 1,
+    "cut_medium": 2,
+    "escalate": false,
+    "expert_heavy": {
+      "min_types": 4,
+      "require": "Lost part"
+    },
+    "manual_overrides": "type_weight.Lost part = 3 (chinh tay theo tieu chi nhom: mat bo phan = thay the -> Nang; luat hoc duoc la 2); expert_heavy dat tay. Xem reports/limitations.md"
   }
 }
