@@ -7,7 +7,7 @@ Bài tập lớn môn Xử lý ảnh. Hệ thống nhận ảnh xe tại hiện 
 3. **Ước lượng mức độ** Nhẹ / Trung bình / Nặng bằng luật (rule-based), có giải thích căn cứ.
 4. **Nhận diện bộ phận xe** (cản, cửa, đèn, capo…) và **hợp nhất kết quả theo bộ phận** giữa nhiều góc chụp của cùng một trường hợp do người dùng nhóm; xuất bảng các vùng hư hỏng (CSV).
 5. **Cảnh báo cần kiểm tra thủ công** kèm lý do (vùng nghi ngờ làm đổi kết luận, vùng tô quá lớn, độ tin cậy thấp, mức Nặng, ảnh kém, các góc chụp mâu thuẫn).
-5. Cung cấp **Web demo** bằng Flask.
+6. Cung cấp **Web demo** bằng Flask.
 
 > ⚠ Mức độ hư hỏng là **ước lượng theo tiêu chí thử nghiệm**, không phải kết luận giám định chuyên nghiệp. Dataset VehiDE không có nhãn mức độ.
 
@@ -17,9 +17,13 @@ Bài tập lớn môn Xử lý ảnh. Hệ thống nhận ảnh xe tại hiện 
 
 Model đã train có sẵn trong repo (`models/trained/yolov8n_seg/weights/best.pt`, khoảng 7MB).
 
+Cần **Python 3.12 trở lên**. Nếu nhận file zip, giải nén rồi `cd VehicleDamageProject`. Nếu lấy từ GitHub:
 ```powershell
 git clone https://github.com/NDuckHoang/Vehicle-Damage-Dectection.git
 cd Vehicle-Damage-Dectection
+```
+Tạo môi trường ảo:
+```powershell
 python -m venv .venv
 ```
 
@@ -57,7 +61,7 @@ Chỉ khi muốn **train lại hoặc đánh giá lại** mới cần dataset Ve
 | Test case | 8/10 đạt, 2 đạt một phần, 0 không đạt |
 | Ngưỡng confidence | Hiển thị 2 tầng: ≥ 0,25 chắc chắn (tính mức độ), 0,15–0,25 nghi ngờ (chỉ hiển thị); chọn theo khảo sát trên tập val |
 
-Chi tiết xem trong thư mục [reports/](reports/) (hạn chế: [limitations.md](reports/limitations.md)):
+Chi tiết xem trong thư mục [reports/](reports/) (hạn chế: [limitations.md](reports/limitations.md)). Thư mục này có trên GitHub, không kèm trong file zip nộp bài:
 - [dataset_analysis.txt](reports/dataset_analysis.txt)
 - [model_evaluation.md](reports/model_evaluation.md)
 - [severity_analysis.md](reports/severity_analysis.md)
@@ -77,7 +81,12 @@ VehicleDamageProject/
 │   └── data.yaml
 ├── models/
 │   ├── pretrained/           # yolov8n-seg.pt (tự tải)
-│   └── trained/yolov8n_seg/  # best.pt, last.pt, results.csv, biểu đồ
+│   └── trained/
+│       ├── yolov8n_seg/          # model hư hỏng: best.pt, results.csv, biểu đồ
+│       ├── parts_yolov8n_seg/    # model bộ phận xe (carparts-seg)
+│       └── severity_cls_n*/      # thử nghiệm học mức độ từ ảnh (YOLOv8n-cls), không dùng trong app
+├── labeling/                 # nhãn mức độ nhóm tự gán (test, wide_test, part1-4, train1-4) + TIEU_CHI_GAN_NHAN.md
+├── subjective/               # mẫu phiếu và kết quả đánh giá chủ quan
 ├── scripts/
 │   ├── inspect_dataset.py        # GĐ1: kiểm tra dataset, thống kê, biểu đồ
 │   ├── convert_via_to_yolo.py    # GĐ2: VIA JSON → YOLOv8-Seg
@@ -89,7 +98,10 @@ VehicleDamageProject/
 │   ├── run_test_cases.py         # GĐ9: chạy test case, ghi kết quả thực tế
 │   ├── tune_confidence.py        # khảo sát ngưỡng confidence trên tập val
 │   ├── subjective_prepare.py     # tạo phiếu đánh giá chủ quan
-│   └── subjective_analyze.py     # phân tích phiếu chấm (MOS, Kappa)
+│   ├── subjective_analyze.py     # phân tích phiếu chấm (MOS, Kappa)
+│   ├── label_severity.py         # tạo phiếu gán nhãn mức độ (gan_nhan.html)
+│   ├── tune_severity_rules.py    # chỉnh tham số luật mức độ theo nhãn nhóm
+│   └── train_severity_cls.py     # thử nghiệm YOLOv8n-cls học mức độ, so sánh với luật
 ├── app/
 │   ├── app.py                    # GĐ8: Flask web demo
 │   ├── services/
@@ -100,7 +112,8 @@ VehicleDamageProject/
 │   ├── templates/                # base, index, result; label_form, subjective_form (phiếu gán nhãn)
 │   └── static/{css,js,results}/
 ├── results/                  # ảnh minh họa, đánh giá, test case
-├── reports/                  # các báo cáo .md/.txt
+├── reports/                  # các báo cáo .md/.txt, báo cáo Word/PDF, latex_report/ (Overleaf)
+├── DATASETS.md               # mô tả các bộ dữ liệu và link Google Drive
 ├── requirements.txt
 └── README.md
 ```
@@ -112,7 +125,7 @@ VehicleDamageProject/
 ## Hướng dẫn cài đặt và chạy (Windows)
 
 ### 1. Cài Python
-- Tải Python **3.10 trở lên** từ https://www.python.org/downloads/. Project đã được kiểm thử với **Python 3.14.5**.
+- Tải Python **3.12 trở lên** (numpy trong `requirements.txt` yêu cầu tối thiểu 3.12) từ https://www.python.org/downloads/. Project đã được kiểm thử với **Python 3.14.5**.
 - Khi cài, tick **"Add python.exe to PATH"**.
 - Kiểm tra: `python --version`.
 - Nếu có GPU NVIDIA: cập nhật driver mới, rồi kiểm tra bằng `nvidia-smi`.
@@ -136,6 +149,8 @@ Tất cả các lệnh bên dưới đều gọi trực tiếp `.venv\Scripts\py
 Nếu kết quả là `False`: kiểm tra driver NVIDIA. Máy không có GPU vẫn chạy được Web demo bằng CPU (chậm hơn), nhưng **không nên train** bằng CPU.
 
 ### 4. Chuẩn bị dataset
+Các bộ dữ liệu đã đóng gói trên Google Drive, mô tả từng bộ trong [DATASETS.md](DATASETS.md).
+
 Đặt dataset VehiDE gốc tại `D:\Dataset` theo cấu trúc:
 ```
 D:\Dataset
@@ -226,28 +241,29 @@ Các chỉ số được tính: MOS chất lượng phát hiện (1–5); tỉ l
 
 | Mức | Tiêu chí |
 |---|---|
-| Nhẹ | Trầy, rách, thủng, đèn vỡ (trừ khi vùng hư hỏng lớn); móp hoặc kính vỡ nhỏ |
-| Trung bình | Móp hoặc kính vỡ vừa; trầy, rách, thủng, đèn vỡ trên diện tích lớn |
-| Nặng | Mất bộ phận; móp hoặc kính vỡ trên diện tích lớn; ≥ 4 loại hư hỏng cùng lúc và có mất bộ phận |
+| Nhẹ | Trầy, rách, thủng, đèn vỡ (trừ khi vùng hư hỏng lớn); móp nhỏ; kính vỡ chiếm tới khoảng một nửa khung ảnh |
+| Trung bình | Móp vừa; kính vỡ lớn hơn (kính vỡ tối đa là Trung bình); trầy, rách, thủng, đèn vỡ trên diện tích lớn |
+| Nặng | Mất bộ phận; móp trên diện tích lớn; ≥ 4 loại hư hỏng cùng lúc và có mất bộ phận |
 
 "Nhỏ, vừa, lớn" là so với phân vị diện tích của chính loại hư hỏng đó trong tập train (chi tiết bên dưới).
 
-Tham số luật được **chỉnh theo nhãn mức độ do nhóm tự gán** (483 ảnh val), lưu ở khóa `rules` trong `app/services/severity_config.json`. Chi tiết trong [rule_tuning.md](reports/rule_tuning.md).
+Tham số luật được **chỉnh theo nhãn mức độ do nhóm tự gán** (483 ảnh val), lưu ở khóa `rules` trong `app/services/severity_config.json`. Chi tiết trong [rule_tuning.md](reports/rule_tuning.md). Khi chỉnh lại trên 2.345 nhãn (`part1`–`part4` và `train1`–`train4`), bộ tham số tốt nhất **không đổi**, nghĩa là luật ổn định. Xem [rule_tuning_v2.md](reports/rule_tuning_v2.md).
 
 1. **Từng vùng:** `điểm = trọng số loại + bậc diện tích`.
    - Trọng số loại (học từ nhãn nhóm): Dent, Broken glass = 1; Scratch, Torn, Punctured, Broken light = 0. **Lost part = 3** (chỉnh tay theo tiêu chí "thay bộ phận lớn là Nặng"; giá trị học được là 2).
    - Bậc diện tích: so tỉ lệ diện tích mask/ảnh với **2 × p50** và **2 × p90** của chính class đó trong tập train. Kết quả là 0 (nhỏ), 1 (vừa) hoặc 2 (lớn).
    - Điểm ≤ 1 là Nhẹ, bằng 2 là Trung bình, ≥ 3 là Nặng.
 2. **Từng ảnh:** lấy mức cao nhất trong các vùng (luật cũ có thêm bước tăng 1 mức khi hư hỏng lan rộng; bộ tham số tốt nhất tìm được không dùng bước này).
-   - **Quy tắc chuyên gia** (đặt bằng tay, không học từ nhãn): ảnh có **≥ 4 loại hư hỏng khác nhau (tính cả vùng nghi ngờ) và có mất bộ phận** thì xếp **Nặng**. Quy tắc này dành cho ảnh chụp toàn xe bị đâm nặng mà model chỉ chắc chắn được vài vùng nhỏ. Trên nhãn của nhóm, quy tắc kích hoạt ở 8/383 ảnh `part` (độ trùng giảm 0,6 điểm) và 0/100 ảnh `test`. Tắt bằng cách xóa khóa `rules.expert_heavy` trong `severity_config.json`.
+   - **Quy tắc bổ sung** (đặt bằng tay, không học từ nhãn): ảnh có **≥ 4 loại hư hỏng khác nhau (tính cả vùng nghi ngờ) và có mất bộ phận** thì xếp **Nặng**. Quy tắc này dành cho ảnh chụp toàn xe bị đâm nặng mà model chỉ chắc chắn được vài vùng nhỏ. Trên nhãn của nhóm, quy tắc kích hoạt ở 8/383 ảnh `part` (độ trùng giảm 0,6 điểm) và 0/100 ảnh `test`. Tắt bằng cách xóa khóa `rules.expert_heavy` trong `severity_config.json`.
 3. **Nhiều ảnh:** lấy mức cao nhất trong các ảnh. Số vùng được cộng dồn, **không** loại bỏ trùng lặp giữa các góc chụp.
-5. **Hai tầng độ tin cậy:** chỉ các vùng có confidence ≥ 0,25 (**chắc chắn**) được dùng để tính mức độ chính. Vùng 0,15–0,25 (**nghi ngờ**) được vẽ nét đứt, kèm mức tham khảo "nếu tính cả vùng nghi ngờ". Cách này giảm bỏ sót (ví dụ ảnh chụp toàn xe từ xa) mà không xếp mức hư hỏng cho xe nguyên vẹn do báo nhầm. Xem [confidence_tuning.md](reports/confidence_tuning.md).
-6. **Theo bộ phận xe:** model thứ hai (YOLOv8n-Seg train trên dataset *carparts-seg* của Ultralytics, 23 bộ phận) tìm các bộ phận trong ảnh. Mỗi vùng hư hỏng được gán vào bộ phận chồng lấn nhiều nhất (≥ 20% diện tích vùng, nếu không thì "Không xác định"). Ràng buộc theo loại: **bể đèn** chỉ gán vào bộ phận đèn, **vỡ kính** chỉ gán vào kính hoặc gương; nếu vùng không nằm trên bộ phận đúng loại thì ghi vị trí "gần <bộ phận>". **Mất bộ phận** luôn ghi "gần <bộ phận>", vì bộ phận đó đã mất. Các vùng chắc chắn được gộp theo bộ phận qua mọi góc chụp; bộ phận bị đánh giá chênh nhau ≥ 2 mức giữa các ảnh sẽ được đánh dấu cần kiểm tra. Train lại model bộ phận: `.venv\Scripts\python.exe scripts\train.py --data carparts-seg.yaml --epochs 50 --name parts_yolov8n_seg`.
-7. **Cần kiểm tra thủ công:** mỗi ảnh và cả trường hợp có danh sách lý do cụ thể (xem `review_reasons` trong `app/services/detection.py`).
+4. **Hai tầng độ tin cậy:** chỉ các vùng có confidence ≥ 0,25 (**chắc chắn**) được dùng để tính mức độ chính. Vùng 0,15–0,25 (**nghi ngờ**) được vẽ nét đứt, kèm mức tham khảo "nếu tính cả vùng nghi ngờ". Cách này giảm bỏ sót (ví dụ ảnh chụp toàn xe từ xa) mà không xếp mức hư hỏng cho xe nguyên vẹn do báo nhầm. Xem [confidence_tuning.md](reports/confidence_tuning.md).
+5. **Theo bộ phận xe:** model thứ hai (YOLOv8n-Seg train trên dataset *carparts-seg* của Ultralytics, 23 bộ phận) tìm các bộ phận trong ảnh. Mỗi vùng hư hỏng được gán vào bộ phận chồng lấn nhiều nhất (≥ 20% diện tích vùng, nếu không thì "Không xác định"). Ràng buộc theo loại: **bể đèn** chỉ gán vào bộ phận đèn, **vỡ kính** chỉ gán vào kính hoặc gương; nếu vùng không nằm trên bộ phận đúng loại thì ghi vị trí "gần <bộ phận>". **Mất bộ phận** luôn ghi "gần <bộ phận>", vì bộ phận đó đã mất. Các vùng chắc chắn được gộp theo bộ phận qua mọi góc chụp; bộ phận bị đánh giá chênh nhau ≥ 2 mức giữa các ảnh sẽ được đánh dấu cần kiểm tra. Train lại model bộ phận: `.venv\Scripts\python.exe scripts\train.py --data carparts-seg.yaml --epochs 50 --name parts_yolov8n_seg`.
+6. **Cần kiểm tra thủ công:** mỗi ảnh và cả trường hợp có danh sách lý do cụ thể (xem `review_reasons` trong `app/services/detection.py`).
 
 ## Hạn chế
 - Recall còn thấp với vết trầy, rách nhỏ (Mask mAP50 của Scratch là 0,23). Ở ngưỡng chắc chắn 0,25, mô hình bỏ sót khoảng 13% ảnh val (còn 4,6% nếu tính cả vùng nghi ngờ).
 - Ảnh **chụp toàn bộ xe từ xa** (khác với ảnh cận cảnh của VehiDE) thường có confidence thấp và diện tích hư hỏng nhỏ so với khung ảnh, nên mức chính dễ bị đánh giá thấp. Khi đó nên xem thêm mức tham khảo của vùng nghi ngờ.
 - Mức độ dựa trên tỉ lệ diện tích trong ảnh, nên phụ thuộc khoảng cách chụp. Trọng số theo loại hư hỏng chưa được chuyên gia kiểm chứng.
 - Hệ thống không nhận biết hai ảnh có cùng chụp một vết hư hỏng hay không.
+- Đã thử cho YOLOv8n-cls học mức độ trực tiếp từ ảnh, với 500, 1.000 và 1.962 nhãn của nhóm. Model không ổn định hơn luật: thêm nhãn không giúp tăng độ chính xác, và model dần nghiêng về đoán "Nhẹ". Vì vậy app vẫn dùng luật. Xem [severity_cls.md](reports/severity_cls.md).
 - Hướng cải thiện: dùng YOLOv8s-Seg, tăng `imgsz`, thu thập nhãn mức độ từ chuyên gia để học có giám sát (ordinal classification).

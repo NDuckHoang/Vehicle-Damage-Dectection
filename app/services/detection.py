@@ -246,8 +246,8 @@ def review_reasons(result):
         top = [g for g in confirmed if g["severity"]["level"] == max(x["severity"]["level"] for x in confirmed)]
         if top and max(g["confidence"] for g in top) < LOW_CONF:
             why.append(f"Mức độ dựa trên vùng có độ tin cậy thấp (< {LOW_CONF:.0%}).")
-    if any(r.startswith("Quy tắc chuyên gia") for r in sev.get("reasons", [])):
-        why.append("Mức Nặng do quy tắc chuyên gia đặt tay (nhiều loại hư hỏng và có mất bộ phận).")
+    if any(r.startswith("Quy tắc bổ sung") for r in sev.get("reasons", [])):
+        why.append("Mức Nặng do quy tắc bổ sung đặt tay (nhiều loại hư hỏng và có mất bộ phận).")
     elif sev["level"] == 2:
         why.append("Mức Nặng: nên có giám định viên xác nhận trước khi đưa ra quyết định.")
     if result["quality_warnings"]:

@@ -9,9 +9,13 @@
       <p class="muted small">Mã {{ r.case_id }} · {{ r.created_at }}{% if r.updated_at %} · phân tích lại lúc {{ r.updated_at }}{% endif %}</p>
     </div>
     <div class="downloads">
+      <button class="btn btn-primary" type="button" onclick="window.print()">🖨 In / Lưu PDF</button>
       <a class="btn" href="{{ url_for('download', case_id=r.case_id, fmt='csv') }}">⬇ Bảng vùng (CSV)</a>
     </div>
   </div>
+  <p class="print-only small">Báo cáo bằng chứng · ngưỡng confidence hiển thị {{ '%.2f'|format(r.conf_threshold) }},
+    vùng từ {{ confirm_conf }} trở lên là chắc chắn, vùng nghi ngờ vẽ nét đứt và có dấu "?".
+    {{ r.disclaimer }}</p>
 
   <form id="reanalyze-form" class="reanalyze" method="post" action="{{ url_for('reanalyze', case_id=r.case_id) }}">
     <label class="field">

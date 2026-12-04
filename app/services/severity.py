@@ -115,7 +115,7 @@ def get_rules(cfg):
 
 def expert_heavy(severity, classes_all, cfg):
     """
-    Quy tac CHUYEN GIA (dat bang tay, khong hoc tu nhan): xe co nhieu loai hu hong cung luc
+    Quy tac BO SUNG (nhom dat bang tay, khong hoc tu nhan, khong co chuyen gia tham gia): xe co nhieu loai hu hong cung luc
     va co mat bo phan -> Nang. Dem ca vung nghi ngo. Cau hinh: rules.expert_heavy trong
     severity_config.json; xoa khoa nay de tat. Muc dich: anh chup toan xe bi dam nang ma model
     chi chac chan vai vung nho (xem reports/rule_tuning.md).
@@ -124,7 +124,7 @@ def expert_heavy(severity, classes_all, cfg):
     types = set(classes_all)
     if not rule or severity["level"] == 2 or len(types) < rule["min_types"] or rule["require"] not in types:
         return severity
-    reason = (f"Quy tắc chuyên gia: {len(types)} loại hư hỏng khác nhau (kể cả vùng nghi ngờ) "
+    reason = (f"Quy tắc bổ sung: {len(types)} loại hư hỏng khác nhau (kể cả vùng nghi ngờ) "
               f"và có {rule['require']} → Nặng")
     return {"level": 2, "level_name": LEVELS[2], "reasons": severity["reasons"] + [reason]}
 
@@ -143,6 +143,8 @@ def region_severity(class_name, area_ratio, cfg):
     rules = get_rules(cfg)
     th = cfg["classes"][class_name]
     s = rules["area_scale"]  # >1: can vung lon hon moi bi coi la "vua"/"lon"
+    # Broken glass: 2 x p90 > 100% anh -> kinh vo toi da "vua" (Trung binh). Giu nguyen vi khop nhan nhom:
+    # anh chup can tam kinh nut (kinh chiem ~100% khung) nhom cham Trung binh (xem reports/rule_tuning_v2.md)
     if area_ratio <= th["p50"] * s:
         area_level = 0
     elif area_ratio <= th["p90"] * s:

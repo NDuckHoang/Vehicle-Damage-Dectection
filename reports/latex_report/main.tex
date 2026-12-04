@@ -1,0 +1,896 @@
+\documentclass[11pt,a4paper]{article}
+
+% =================================================================
+% 1. CẤU HÌNH GÓI TIẾNG VIỆT VÀ PHÔNG CHỮ CHUẨN TIMES NEW ROMAN
+% =================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx} % Phông Times New Roman cho văn bản và công thức toán
+
+% =================================================================
+% 2. THIẾT LẬP KÍCH THƯỚC VÀ CĂN LỀ KHỔ GIẤY A4
+% =================================================================
+\usepackage[
+    a4paper,
+    left=30mm,    % Lề trái 3cm (chuẩn đóng gáy báo cáo)
+    right=20mm,   % Lề phải 2cm
+    top=25mm,     % Lề trên 2.5cm
+    bottom=25mm,  % Lề dưới 2.5cm
+    headheight=16pt,
+    footskip=12mm
+]{geometry}
+
+% =================================================================
+% 3. CÁC GÓI BỔ TRỢ CÔNG THỨC TOÁN, BẢNG BIỂU, HÌNH ẢNH VÀ TIKZ
+% =================================================================
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{setspace}
+\usepackage[section]{placeins} % hình/bảng không trôi sang mục khác
+% Cho phép hình/bảng chiếm nhiều trang hơn trước khi bị đẩy sang trang sau (giảm khoảng trống)
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\usepackage{hyperref}
+
+% Cấu hình hiển thị liên kết siêu văn bản gọn gàng, trang nhã
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% Thiết lập khoảng cách đoạn và thụt đầu dòng
+\onehalfspacing             % Giãn dòng 1.5 chuẩn báo cáo học thuật
+\setlength{\parindent}{1cm} % Thụt đầu dòng 1cm
+\setlength{\parskip}{4pt}   % Khoảng cách giữa các đoạn 4pt
+
+% =================================================================
+% 4. KHAI BÁO BIẾN THÔNG TIN BÁO CÁO (TÙY CHỈNH DỄ DÀNG TẠI ĐÂY)
+% =================================================================
+\newcommand{\TenBo}{BỘ KHOA HỌC VÀ CÔNG NGHỆ}
+\newcommand{\TenTruong}{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\newcommand{\TenTruongNgan}{KHOA KỸ THUẬT ĐIỆN TỬ 1}
+\newcommand{\TenKhoa}{BỘ MÔN XỬ LÝ TÍN HIỆU VÀ TRUYỀN THÔNG}
+
+\newcommand{\LoaiBaoCao}{BÁO CÁO BÀI TẬP LỚN}
+\newcommand{\TenHocPhan}{THỊ GIÁC MÁY TÍNH (ELE14104)}
+\newcommand{\TenDeTai}{ƯỚC LƯỢNG MỨC ĐỘ HƯ HỎNG PHƯƠNG TIỆN TỪ ẢNH HIỆN TRƯỜNG}
+\newcommand{\MaDeTai}{CVFP26BCPPRJC034}
+
+\newcommand{\GiangVienHD}{\dots\dots\dots\dots\dots\dots} % ĐIỀN tên giảng viên
+\newcommand{\NhomThucHien}{CVF25PRJ11}
+\newcommand{\DiaDiemThoiGian}{HÀ NỘI, NĂM 2026}
+
+% =================================================================
+% 5. CẤU HÌNH TIÊU ĐỀ ĐẦU TRANG VÀ CHÂN TRANG (HEADER & FOOTER)
+% =================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} % Xóa sạch toàn bộ cấu hình mặc định
+
+% lheader: Góc trên bên trái
+\lhead{\fontsize{9pt}{11pt}\selectfont\itshape \TenHocPhan}
+
+% rheader: Góc trên bên phải
+\rhead{\fontsize{9pt}{11pt}\selectfont\itshape \LoaiBaoCao}
+
+% lfooter: Góc dưới bên trái
+\lfoot{\fontsize{9pt}{11pt}\selectfont \TenTruongNgan}
+
+% rfooter: Góc dưới bên phải (Số trang)
+\rfoot{\fontsize{9pt}{11pt}\selectfont Trang \thepage}
+
+% Độ dày các đường kẻ ngang phân tách
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% =================================================================
+% BẮT ĐẦU PHẦN THÂN TÀI LIỆU
+% =================================================================
+\begin{document}
+
+% -----------------------------------------------------------------
+% TRANG BÌA (COVER PAGE) CÓ KHUNG VIỀN ĐÔI TRANG TRỌNG
+% -----------------------------------------------------------------
+\begin{titlepage}
+    \thispagestyle{empty} % Tắt hoàn toàn header, footer và số trang cho trang bìa
+
+    % Vẽ khung viền đôi chuẩn học thuật bằng TikZ
+    \begin{tikzpicture}[remember picture, overlay]
+        % Khung ngoài (nét đậm)
+        \draw[line width=1.8pt, color=black]
+            ($(current page.north west) + (22mm,-18mm)$)
+            rectangle
+            ($(current page.south east) + (-15mm,18mm)$);
+
+        % Khung trong (nét mảnh)
+        \draw[line width=0.6pt, color=black]
+            ($(current page.north west) + (24mm,-20mm)$)
+            rectangle
+            ($(current page.south east) + (-17mm,20mm)$);
+
+        % Họa tiết trang trí góc vuông
+        \foreach \x/\y in {
+            24mm/-20mm,
+            -17mm/-20mm,
+            24mm/20mm,
+            -17mm/20mm
+        }{
+            \draw[line width=0.8pt, color=black]
+                ($(current page.north west) + (\x,\y)$)
+                circle (1.5pt);
+        }
+    \end{tikzpicture}
+
+    \begin{center}
+        % Khối cơ quan và trường
+        {\fontsize{11pt}{13pt}\selectfont \TenBo}\\[4pt]
+        {\fontsize{12pt}{14pt}\selectfont \textbf{\TenTruong}}\\[4pt]
+        {\fontsize{11pt}{13pt}\selectfont \textbf{\TenTruongNgan}}\\[6pt]
+        \rule{5cm}{0.6pt}\\[1.2cm]
+
+        % Khu vực biểu trưng / Logo (tự động hiển thị nếu có file logo.png)
+        \vspace{0.2cm}
+        \IfFileExists{ptitLogo.png}{
+            \includegraphics[width=3.2cm, height=3.2cm, keepaspectratio]{ptitLogo.png}\\[1.0cm]
+        }{
+            \begin{tikzpicture}
+                \draw[line width=0.8pt, dashed] (0,0) rectangle (3.2, 3.0);
+                \node at (1.6, 1.5) {\small\textbf{[LOGO TRƯỜNG]}};
+            \end{tikzpicture}\\[1.0cm]
+        }
+
+        % Tiêu đề loại báo cáo
+        {\fontsize{14pt}{18pt}\selectfont \textbf{\LoaiBaoCao}}\\[6pt]
+        {\fontsize{12pt}{15pt}\selectfont \textbf{HỌC PHẦN: \TenHocPhan}}\\[1.2cm]
+
+        % Tên đề tài báo cáo
+        \begin{minipage}{0.88\textwidth}
+            \centering
+            {\fontsize{16pt}{22pt}\selectfont \textbf{\TenDeTai}}\\[6pt]
+            {\fontsize{11pt}{13pt}\selectfont \textit{Mã đề tài: \MaDeTai}}
+        \end{minipage}
+
+        \vfill % Tự động đẩy khối thông tin cá nhân xuống sát phía dưới
+
+        % KHỐI THÔNG TIN GIẢNG VIÊN VÀ NHÓM SINH VIÊN
+\noindent
+\hspace*{0.5cm}
+\begin{minipage}{0.88\textwidth}
+    \begin{tabular}{p{4.2cm}l}
+        \textbf{Giảng viên hướng dẫn:} & \GiangVienHD \\[0.4em]
+        \textbf{Nhóm thực hiện:}       & \NhomThucHien \\
+    \end{tabular}
+
+    \vspace{0.35cm}
+    \noindent\textbf{Sinh viên thực hiện:}
+    \vspace{0.15cm}
+
+    % BẢNG DANH SÁCH THÀNH VIÊN TRONG NHÓM
+    \centering
+    \begin{tabular}{cll}
+        \toprule
+        \textbf{STT} & \textbf{Họ và tên} & \textbf{Mã SV} \\
+        \midrule
+        1 & Đinh Ngọc Hải      & B23DCPT106 \\
+        2 & Phạm Việt Hoàn     & B23DCPT137 \\
+        3 & Nguyễn Đức Hoàng   & B23DCPT138 \\
+        4 & Nguyễn Mạnh Tân    & B23DCPT281 \\
+        \bottomrule
+    \end{tabular}
+\end{minipage}
+
+        \vspace{1.2cm}
+        % Địa điểm và năm thực hiện
+        {\fontsize{11pt}{13pt}\selectfont \textbf{\DiaDiemThoiGian}}\\[0.2cm]
+    \end{center}
+\end{titlepage}
+
+% -----------------------------------------------------------------
+% KHỞI ĐỘNG ĐÁNH SỐ TRANG TỪ 1 CHO TRANG TIẾP SAU TRANG BÌA
+% -----------------------------------------------------------------
+\newpage
+\pagenumbering{arabic} % Đánh số trang kiểu số Ả Rập (1, 2, 3,...)
+\setcounter{page}{1}   % Bắt đầu chuẩn xác từ số 1 ngay sau trang bìa
+
+% -----------------------------------------------------------------
+% TRANG MỤC LỤC TỰ ĐỘNG
+% -----------------------------------------------------------------
+\pdfbookmark[1]{Mục lục}{toc}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+% =================================================================
+% NỘI DUNG CHÍNH CỦA BÁO CÁO
+% =================================================================
+\section{Giới thiệu chung}
+
+\subsection{Đặt vấn đề và mục tiêu}
+Khi xảy ra va chạm giao thông, việc đánh giá thiệt hại của phương tiện hiện chủ yếu do giám định viên thực hiện trực tiếp, tốn thời gian và phụ thuộc kinh nghiệm cá nhân. Trong khi đó, hầu hết các vụ việc đều có ảnh chụp hiện trường. Đề tài ``\textit{Ước lượng mức độ hư hỏng phương tiện từ ảnh hiện trường}'' hướng tới một hệ thống hỗ trợ sàng lọc với các chức năng:
+\begin{itemize}
+    \item phát hiện và phân đoạn vùng hư hỏng trên ảnh;
+    \item phân loại 7 loại hư hỏng;
+    \item ước lượng mức độ theo thang Nhẹ -- Trung bình -- Nặng dựa trên tiêu chí định nghĩa trước;
+    \item xử lý nhiều góc chụp của cùng một trường hợp và hợp nhất theo bộ phận xe;
+    \item xuất báo cáo có bằng chứng hình ảnh, độ tin cậy và cảnh báo cần kiểm tra thủ công.
+\end{itemize}
+Mức độ do hệ thống đưa ra là \textbf{ước lượng theo tiêu chí thử nghiệm}, không phải kết luận giám định chuyên nghiệp. Về phạm vi yêu cầu, đề tài hướng tới mức \textit{Extended level 3}.
+
+\subsection{Kiến trúc hệ thống}
+Mỗi ảnh được xử lý độc lập bởi hai mô hình YOLOv8n-Seg (phân đoạn hư hỏng và phân đoạn bộ phận xe) cùng một bộ luật ước lượng mức độ (Hình~\ref{fig:arch}). Kết quả của các ảnh chỉ được tổng hợp khi người dùng chủ động nhóm chúng vào cùng một trường hợp.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/arch.jpg}
+    \caption{Luồng xử lý của hệ thống, từ ảnh tải lên đến báo cáo}
+    \label{fig:arch}
+\end{figure}
+
+\subsection{Công nghệ và môi trường thực hiện}
+\begin{table}[htbp]
+    \centering
+    \caption{Công nghệ và môi trường thực hiện}
+    \label{tab:congnghe}
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+        \textbf{Thành phần} & \textbf{Sử dụng} \\
+        \midrule
+        Ngôn ngữ & Python 3.14 \\
+        Học sâu & PyTorch 2.11 + CUDA 12.8, Ultralytics 8.4 (YOLOv8n-Seg, YOLOv8n-cls) \\
+        Xử lý ảnh & OpenCV, NumPy \\
+        Phân tích dữ liệu & Pandas, scikit-learn, Matplotlib \\
+        Ứng dụng web & Flask, HTML, CSS, JavaScript \\
+        Phần cứng & Laptop GPU NVIDIA RTX 3050 4 GB, RAM 16 GB, Windows 11 \\
+        Mã nguồn & \url{https://github.com/NDuckHoang/Vehicle-Damage-Dectection} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Tiến độ thực hiện và bố cục báo cáo}
+Bảng~\ref{tab:moc} tóm tắt tiến độ thực hiện đề tài. Các mục tiếp theo trình bày lần lượt từng giai đoạn theo dạng log chi tiết, trả lời các câu hỏi: \textit{đã làm gì, làm thế nào, gặp vấn đề gì, giải quyết thế nào và kết quả ra sao}, kèm số liệu và hình ảnh minh chứng. Toàn bộ số liệu là kết quả chạy thực tế, được lưu trong thư mục \texttt{reports/} của mã nguồn.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tiến độ thực hiện đề tài}
+    \label{tab:moc}
+    \begin{tabularx}{\textwidth}{p{3.3cm}X}
+        \toprule
+        \textbf{Thời gian} & \textbf{Nội dung} \\
+        \midrule
+        19/11/2026 & Khảo sát dữ liệu, chuyển đổi annotation, trực quan hóa nhãn \\
+        19/11 -- 20/11 & Huấn luyện YOLOv8n-Seg \\
+        20/11/2026 & Đánh giá mô hình; luật mức độ, xử lý nhiều ảnh, ứng dụng web, kiểm thử \\
+        23/11/2026 & Khảo sát ngưỡng độ tin cậy, cơ chế hai tầng \\
+        26/11/2026 & Thu thập nhãn mức độ, hiệu chỉnh luật \\
+        27/11/2026 & Phân tích lại, cảnh báo kiểm tra thủ công, mô hình bộ phận xe, báo cáo PDF \\
+        27/11 -- 28/11 & Mở rộng nhãn, thí nghiệm học mức độ từ ảnh, rà soát luật \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------
+\section{Khảo sát và kiểm tra dữ liệu VehiDE}
+\label{sec:data}
+
+\subsection{Đã làm gì và làm thế nào}
+Trước khi sử dụng, dữ liệu cần được xác minh cấu trúc thay vì giả định theo mô tả. Chương trình \texttt{inspect\_dataset.py} đọc toàn bộ hai file annotation định dạng VIA JSON (\texttt{0Train\_via\_annos.json}, \texttt{0Val\_via\_annos.json}) và hai thư mục ảnh, thực hiện các bước:
+\begin{itemize}
+    \item thống kê số bản ghi, liệt kê các trường của bản ghi và của từng vùng để xác định trường chứa loại hư hỏng;
+    \item đối chiếu \textbf{chính xác} tên ảnh trong annotation với tên file trên đĩa, kiểm tra ảnh thiếu nhãn và nhãn thiếu ảnh;
+    \item kiểm tra tính hợp lệ của polygon: số điểm, tọa độ âm, tọa độ vượt kích thước ảnh, diện tích suy biến;
+    \item phát hiện file JPEG bị cắt cụt và lập biểu đồ thống kê.
+\end{itemize}
+
+\subsection{Vấn đề gặp phải và cách giải quyết}
+\begin{enumerate}
+    \item \textbf{Tên ảnh dạng mã hash.} Một số ảnh có tên dạng hash, nghi không khớp với tên trong annotation; ghép ảnh -- nhãn theo thứ tự file có thể gây gán nhầm mà không có cảnh báo. Kết quả đối chiếu cho thấy toàn bộ 933 ảnh train và 175 ảnh val loại này đều có đúng tên trong annotation, do đó việc ghép theo tên chính xác là an toàn.
+    \item \textbf{Polygon vượt biên.} Mức vượt biên có trung vị chỉ 2 pixel, nên tọa độ được cắt (clip) về trong khung ảnh thay vì loại bỏ vùng.
+    \item \textbf{File JPEG bị cắt cụt.} Các file này được ghi lại bản sao mã hóa lại ở bước chuyển đổi; ảnh gốc được giữ nguyên.
+    \item \textbf{Thiếu ảnh xe nguyên vẹn và nhãn mức độ.} Nhóm không tạo dữ liệu giả; tiêu chí và phương pháp ước lượng mức độ được xây dựng riêng (Mục~\ref{sec:severity}).
+\end{enumerate}
+
+\subsection{Kết quả}
+Trích kết quả từ \texttt{reports/dataset\_analysis.txt}:
+\begin{verbatim}
+File annotation: D:\Dataset\0Train_via_annos.json
+Kieu goc JSON: dict, so ban ghi: 11621
+Cac truong cua region : {'all_x': 30046, 'all_y': 30046, 'class': 30046}
+So anh tren o cung: 11621
+Ten anh khop CHINH XAC voi file: 11621
+Annotation khong co anh       : 0 []
+Anh khong co annotation       : 0 []
+So file ten dang hash (khong chua 'image'): 933, trong do co trong JSON: 933
+Anh JPEG bi cat cut (thieu marker cuoi, van doc duoc): 268
+Polygon khong hop le: 1064
+  Muc vuot bien (pixel): min=1, trung vi=2, p95=13, max=1228
+\end{verbatim}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Thống kê dữ liệu VehiDE}
+    \label{tab:dataset}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Chỉ số} & \textbf{Train} & \textbf{Val} \\
+        \midrule
+        Số ảnh (= số bản ghi) & 11.621 & 2.324 \\
+        Số vùng hư hỏng (polygon) & 30.046 & 6.035 \\
+        Ảnh tên dạng hash & 933 & 175 \\
+        Polygon tọa độ âm hoặc vượt ảnh & 1.064 & 239 \\
+        File JPEG bị cắt cụt & 268 & 54 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Dữ liệu gồm 7 loại hư hỏng (trường \texttt{class}): \texttt{tray\_son}, \texttt{mop\_lom}, \texttt{rach}, \texttt{mat\_bo\_phan}, \texttt{be\_den}, \texttt{thung}, \texttt{vo\_kinh}. Phân bố lớp mất cân bằng, trầy sơn chiếm 41\% số vùng của tập train (Hình~\ref{fig:class}). Kích thước vùng chênh lệch lớn giữa các loại (Hình~\ref{fig:area}): diện tích trung vị của trầy sơn là 0,53\% ảnh, trong khi của kính vỡ là 25,56\%.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/chart_class_distribution.jpg}
+    \caption{Số vùng hư hỏng theo loại trên tập train và val}
+    \label{fig:class}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/chart_area_ratio.jpg}
+    \caption{Phân bố tỉ lệ diện tích vùng hư hỏng so với ảnh theo từng loại}
+    \label{fig:area}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Tiền xử lý và chuyển đổi annotation}
+
+\subsection{Đã làm gì và làm thế nào}
+Annotation VIA được chuyển sang định dạng nhãn YOLOv8-Seg bằng \texttt{convert\_via\_to\_yolo.py}. Mỗi ảnh tương ứng một file \texttt{.txt}; mỗi dòng mô tả một vùng gồm mã lớp và tọa độ các đỉnh đã chuẩn hóa về $[0,1]$:
+\begin{equation}
+    \texttt{<class\_id>}\; x_1\, y_1\, x_2\, y_2 \dots x_n\, y_n, \qquad x_i = \frac{X_i}{W},\; y_i = \frac{Y_i}{H}
+\end{equation}
+Kích thước $W, H$ được đọc trực tiếp từ ảnh bằng OpenCV. Ánh xạ lớp được cố định trong \texttt{data.yaml}: 0 Dent, 1 Scratch, 2 Broken glass, 3 Lost part, 4 Punctured, 5 Torn, 6 Broken light. Cách chia train/val có sẵn của VehiDE được giữ nguyên.
+
+\subsection{Vấn đề gặp phải và cách giải quyết}
+\begin{itemize}
+    \item \textbf{Dung lượng lưu trữ:} sao chép toàn bộ 13.945 ảnh vừa tốn dung lượng vừa dễ lệch với dữ liệu gốc. Giải pháp là tạo \textbf{hard link} tới ảnh gốc, không tốn thêm dung lượng và không thay đổi ảnh gốc.
+    \item \textbf{File ảnh lỗi:} thư viện huấn luyện báo lỗi với 322 file JPEG bị cắt cụt; các file này được thay bằng bản sao mã hóa lại.
+    \item \textbf{Kiểm chứng tính đúng đắn:} nhãn YOLO được đọc ngược, đổi về tọa độ pixel và so sánh với polygon gốc trên 200 ảnh mỗi tập; đồng thời hai polygon được vẽ đối chiếu trên 34 ảnh minh họa.
+\end{itemize}
+
+\subsection{Kết quả}
+Trích kết quả từ \texttt{reports/conversion\_log.txt} và \texttt{validate\_dataset.py}:
+\begin{verbatim}
+[train] so anh trong dataset: 11621 | so file label: 11621 | khop: OK
+[train] {'image_link': 11353, 'images': 11621, 'polygons': 30044,
+         'clipped': 1297, 'image_reencode': 268, 'skipped_polygon': 2}
+[val] so anh trong dataset: 2324 | so file label: 2324 | khop: OK
+  doi chieu nguoc 200 anh: sai so lon nhat = 0.001 px | polygon lech > 1px: 0
+KET QUA: HOP LE
+\end{verbatim}
+Hai polygon bị loại là polygon suy biến. Sai số khứ hồi lớn nhất 0,001 pixel cho thấy việc chuyển đổi chính xác (Hình~\ref{fig:annot}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/annot_dent.jpg}
+    \caption{Đối chiếu polygon từ annotation gốc (trái) và từ nhãn YOLO sau chuyển đổi (phải)}
+    \label{fig:annot}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Huấn luyện mô hình YOLOv8n-Seg}
+
+\subsection{Đã làm gì và làm thế nào}
+Mô hình YOLOv8n-Seg huấn luyện trước trên COCO được tinh chỉnh (fine-tune) trên VehiDE bằng \texttt{train.py}. Chương trình kiểm tra GPU và dữ liệu trước khi huấn luyện, tự tải trọng số huấn luyện trước, không ghi đè kết quả cũ và hỗ trợ tiếp tục huấn luyện từ \texttt{last.pt} khi bị gián đoạn. Cấu hình được trình bày trong Bảng~\ref{tab:train}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Cấu hình huấn luyện}
+    \label{tab:train}
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+        \textbf{Tham số} & \textbf{Giá trị và lý do lựa chọn} \\
+        \midrule
+        Mô hình & \texttt{yolov8n-seg.pt}, phiên bản nhỏ nhất ($\approx$3,4 triệu tham số), phù hợp GPU 4 GB \\
+        epochs / patience & 100 / 20 (dừng sớm nếu 20 epoch không cải thiện) \\
+        imgsz / batch & 640 / 8 \\
+        workers & 2, phù hợp môi trường Windows \\
+        Tăng cường dữ liệu & mặc định: mosaic (tắt ở 10 epoch cuối), lật ngang, biến đổi HSV \\
+        seed & 0, bảo đảm khả năng lặp lại thí nghiệm \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Vấn đề gặp phải và cách giải quyết}
+\begin{enumerate}
+    \item \textbf{Môi trường Python:} trình thông dịch đi kèm Git Bash (MSYS2) không có OpenCV và PyTorch. Toàn bộ chương trình được chạy trong môi trường ảo \texttt{.venv} dùng Python 3.14 của Windows.
+    \item \textbf{Treo tiến trình trên Windows:} lời gọi \texttt{model.train()}/\texttt{model.val()} làm các tiến trình nạp dữ liệu bị treo. Nguyên nhân là cơ chế khởi tạo tiến trình con của Windows; lời gọi được đặt trong khối \verb|if __name__ == "__main__":|.
+    \item \textbf{Lựa chọn thiết bị:} theo yêu cầu, chương trình không tự chuyển sang CPU khi không có GPU; khi đó chương trình dừng kèm thông báo, và chỉ chạy trên CPU khi được chỉ định rõ \texttt{--device cpu}.
+\end{enumerate}
+
+\subsection{Kết quả}
+Quá trình huấn luyện hoàn thành đủ 100 epoch trong 5,6 giờ; mô hình tốt nhất đạt được ở epoch 94. Trích log \texttt{results.csv}:
+\begin{verbatim}
+epoch  train/seg_loss  val/seg_loss  P(M)   R(M)   mAP50(M)  mAP50-95(M)
+    1           3.720         3.646  0.242  0.193     0.148        0.068
+   40           2.886         2.830  0.506  0.388     0.389        0.204
+   70           2.632         2.763  0.530  0.430     0.421        0.227
+   94           2.279         2.783  0.544  0.426     0.430        0.231
+  100           2.226         2.790  0.566  0.413     0.428        0.230
+\end{verbatim}
+Mask mAP50 tăng nhanh trong 40 epoch đầu và bão hòa từ khoảng epoch 70. Hàm mất mát phân đoạn trên tập val gần như không giảm từ epoch 50, trong khi trên tập train vẫn tiếp tục giảm, cho thấy dấu hiệu quá khớp nhẹ (Hình~\ref{fig:curves}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/training_curves.jpg}
+    \caption{Hàm mất mát, mAP và Precision/Recall (mask) theo epoch}
+    \label{fig:curves}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Đánh giá mô hình phân đoạn}
+
+\subsection{Đã làm gì và làm thế nào}
+Mô hình được đánh giá trên toàn bộ 2.324 ảnh val bằng \texttt{evaluate.py}. Chương trình tính Precision, Recall, mAP50, mAP50-95 cho cả box và mask, theo từng loại hư hỏng; lập ma trận nhầm lẫn và vẽ dự đoán trên ảnh val để so sánh với nhãn thật.
+
+\subsection{Kết quả}
+Kết quả định lượng được trình bày trong Bảng~\ref{tab:eval} và Bảng~\ref{tab:perclass}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả trên tập val (2.324 ảnh, 6.035 vùng)}
+    \label{tab:eval}
+    \begin{tabular}{lcccc}
+        \toprule
+        & \textbf{Precision} & \textbf{Recall} & \textbf{mAP50} & \textbf{mAP50-95} \\
+        \midrule
+        Box  & 0,576 & 0,449 & 0,468 & 0,292 \\
+        Mask & 0,544 & 0,425 & \textbf{0,430} & \textbf{0,230} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Chỉ số mask theo từng loại hư hỏng}
+    \label{tab:perclass}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Loại} & \textbf{P} & \textbf{R} & \textbf{mAP50} & \textbf{mAP50-95} \\
+        \midrule
+        Vỡ kính & 0,741 & 0,700 & 0,740 & 0,473 \\
+        Mất bộ phận & 0,640 & 0,630 & 0,640 & 0,402 \\
+        Bể đèn & 0,576 & 0,454 & 0,448 & 0,203 \\
+        Thủng & 0,524 & 0,451 & 0,437 & 0,241 \\
+        Rách & 0,430 & 0,276 & 0,264 & 0,109 \\
+        Móp, lõm & 0,470 & 0,222 & 0,244 & 0,098 \\
+        Trầy sơn & 0,430 & 0,241 & 0,234 & 0,084 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Vấn đề rút ra từ kết quả}
+\begin{itemize}
+    \item Các vùng lớn, ranh giới rõ (vỡ kính, mất bộ phận) đạt mAP50 0,64--0,74. Các vùng nhỏ và mảnh (trầy, rách) chỉ còn vài pixel ở kích thước đầu vào 640, nên mAP50-95 chỉ đạt 0,08--0,11.
+    \item Precision cao hơn Recall cho thấy lỗi chủ yếu là \textbf{bỏ sót} vùng hư hỏng.
+    \item Ma trận nhầm lẫn (Hình~\ref{fig:cm}) có đường chéo 0,65--0,89. Nhầm lẫn chủ yếu xảy ra giữa các loại có hình thái gần nhau: móp $\rightarrow$ trầy (14\%), rách $\rightarrow$ trầy (13\%), thủng $\rightarrow$ rách (12\%). Trong các dự đoán thừa, 53\% là trầy sơn, do vết bẩn, phản chiếu và chữ viết tay của giám định viên trên thân xe.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/confusion.jpg}
+    \caption{Ma trận nhầm lẫn chuẩn hóa trên tập val}
+    \label{fig:cm}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.49\textwidth]{figures/val_labels.jpg}\hfill
+    \includegraphics[width=0.49\textwidth]{figures/val_pred.jpg}
+    \caption{Nhãn thật (trái) và dự đoán của mô hình (phải) trên cùng một lô ảnh val}
+    \label{fig:valpred}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Ước lượng mức độ hư hỏng và xây dựng hệ thống}
+\label{sec:severity}
+
+\subsection{Đã làm gì và làm thế nào}
+Do dữ liệu không có nhãn mức độ, và loại hư hỏng không đồng nghĩa với mức độ (một vết trầy lớn có thể nặng hơn một vết móp nhỏ), nhóm xây dựng một luật tính điểm làm phương pháp cơ sở (\texttt{severity.py}). Điểm của mỗi vùng được xác định bởi:
+\begin{equation}
+    \text{điểm} = w(\text{loại}) + b(\text{diện tích}),\qquad
+    b = \begin{cases} 0 & a \le s\cdot p_{50} \\ 1 & s\cdot p_{50} < a \le s\cdot p_{90} \\ 2 & a > s\cdot p_{90} \end{cases}
+\end{equation}
+trong đó $a$ là tỉ lệ diện tích mask so với ảnh; $p_{50}, p_{90}$ là phân vị diện tích \textbf{của chính loại đó} trong tập train (do kích thước điển hình giữa các loại chênh nhau hàng chục lần); $s$ là hệ số ngưỡng. Mức của ảnh là mức cao nhất trong các vùng; mức của một trường hợp là mức cao nhất trong các ảnh.
+
+\subsection{Vấn đề gặp phải và cách giải quyết}
+Phiên bản đầu tính diện tích từ polygon trong thuộc tính \texttt{masks.xy} của Ultralytics. Khi kiểm tra trên ảnh thực tế, diện tích một số vùng sai lệch rõ rệt. Nguyên nhân là thuộc tính này \textbf{nối tất cả các mảnh rời} của một mask thành một polygon duy nhất. Giải pháp là suy luận với \texttt{retina\_masks=True} để mask có đúng kích thước ảnh gốc, lấy contour ngoài của \textbf{từng mảnh}, tô kín và đếm số pixel:
+\begin{verbatim}
+contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+filled = np.zeros((h, w), np.uint8)
+cv2.drawContours(filled, contours, -1, 1, thickness=-1)
+area_px = int(filled.sum()); ratio = area_px / (h * w)
+\end{verbatim}
+
+\subsection{Kết quả: xử lý nhiều góc chụp và ứng dụng web}
+\begin{itemize}
+    \item Người dùng chủ động nhóm 1--10 ảnh thành một trường hợp. Hệ thống không giả định các ảnh thuộc cùng một xe và không khẳng định đã loại bỏ vùng trùng lặp giữa các góc chụp.
+    \item Ứng dụng web xây dựng bằng Flask gồm trang tải ảnh (Hình~\ref{fig:webindex}) và trang kết quả hiển thị ảnh gốc, ảnh mask, bảng vùng (loại, độ tin cậy, diện tích, mức độ, căn cứ tính điểm).
+    \item Chương trình \texttt{run\_test\_cases.py} kiểm thử tự động các ca theo yêu cầu đề tài, ảnh được chọn ngẫu nhiên với seed cố định; kết quả kiểm thử ở Mục~\ref{sec:test}.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/web_index.jpg}
+    \caption{Trang chủ ứng dụng web: tải nhiều ảnh của một trường hợp, đặt tên và ngưỡng độ tin cậy}
+    \label{fig:webindex}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Cơ chế độ tin cậy hai tầng}
+
+\subsection{Vấn đề gặp phải}
+Khi thử nghiệm trên ảnh tai nạn chụp toàn bộ xe, hệ thống xếp mức ``Trung bình'' cho phương tiện bị hư hỏng nặng. Mô hình chỉ chắc chắn được một số vùng nhỏ; các vùng đèn vỡ, cản bung có độ tin cậy 0,16--0,21 và bị loại ở ngưỡng mặc định 0,25.
+
+\subsection{Đã làm gì và làm thế nào: khảo sát ngưỡng}
+Chương trình \texttt{tune\_confidence.py} khảo sát Precision, Recall, F1 và tỉ lệ ảnh không phát hiện được vùng nào theo ngưỡng độ tin cậy trên toàn tập val (Hình~\ref{fig:conf}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/conf_curve.jpg}
+    \caption{Precision, Recall, F1 (mask, trung bình 7 lớp) theo ngưỡng độ tin cậy}
+    \label{fig:conf}
+\end{figure}
+
+F1 đạt cực đại quanh ngưỡng 0,21. Ở ngưỡng 0,25, mô hình bỏ sót hoàn toàn 13\% ảnh val; ở ngưỡng 0,15, tỉ lệ này giảm còn 4,6\%. Tuy nhiên, ở ngưỡng 0,15 xuất hiện báo nhầm nghiêm trọng: trên ảnh xe buýt nguyên vẹn, mô hình khoanh hai người đi bộ thành vùng ``mất bộ phận'' (Hình~\ref{fig:tc05}). Do đó, việc hạ ngưỡng đơn thuần là không an toàn.
+
+\subsection{Cách giải quyết: cơ chế hai tầng}
+\begin{itemize}
+    \item Vùng có độ tin cậy $\geq 0{,}25$ được coi là \textbf{chắc chắn} và quyết định mức độ chính.
+    \item Vùng trong khoảng $0{,}15$--$0{,}25$ được coi là \textbf{nghi ngờ}: vẽ viền nét đứt, nhãn có dấu ``?'' và chỉ được tính vào mức tham khảo.
+\end{itemize}
+Do OpenCV không hỗ trợ vẽ nét đứt, nhóm cài đặt chức năng này bằng cách chia mỗi cạnh polygon thành các đoạn có độ dài cố định và vẽ xen kẽ.
+
+\subsection{Kết quả}
+Vùng báo nhầm trên xe nguyên vẹn chỉ còn ở dạng nghi ngờ nên không làm thay đổi kết luận (Hình~\ref{fig:tc05}); số ảnh bị bỏ sót hoàn toàn được giảm nhờ mức tham khảo. Ca kiểm thử xe không hư hỏng (TC05) đạt yêu cầu.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/tc05.jpg}
+    \caption{Vùng báo nhầm trên xe nguyên vẹn chỉ ở dạng nghi ngờ (nét đứt) nên không ảnh hưởng đến kết luận}
+    \label{fig:tc05}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Đánh giá chủ quan và hiệu chỉnh luật mức độ}
+\label{sec:subjective}
+
+\subsection{Đã làm gì: thu thập nhãn mức độ}
+Theo yêu cầu đánh giá bằng ý kiến chủ quan, nhóm xây dựng công cụ gán nhãn chạy trên trình duyệt (\texttt{label\_severity.py}, Hình~\ref{fig:tool}). Người gán chọn mức bằng phím 0--3 hoặc S (không đánh giá được); nhãn được lưu tự động và xuất ra file CSV. Bốn thành viên gán nhãn độc lập theo các bộ dữ liệu trong Bảng~\ref{tab:sets}. Tập kiểm tra không được dùng trong quá trình hiệu chỉnh.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/label_tool.png}
+    \caption{Công cụ gán nhãn mức độ chạy trên trình duyệt}
+    \label{fig:tool}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các bộ nhãn mức độ do nhóm thu thập}
+    \label{tab:sets}
+    \begin{tabularx}{\textwidth}{lXcX}
+        \toprule
+        \textbf{Bộ} & \textbf{Ảnh} & \textbf{Người gán/ảnh} & \textbf{Mục đích} \\
+        \midrule
+        \texttt{test} & 100 ảnh VehiDE val & 4 (số đông) & Kiểm tra \\
+        \texttt{wide\_test} & 18 ảnh tai nạn từ Internet & 4 & Kiểm tra ảnh chụp toàn xe \\
+        \texttt{part1--4} & 400 ảnh VehiDE val (383 hợp lệ) & 1 & Hiệu chỉnh luật \\
+        \texttt{train1--4} & 2.000 ảnh VehiDE train (1.962 hợp lệ) & 1 & Thí nghiệm ở Mục~\ref{sec:cls} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Vấn đề gặp phải và cách giải quyết}
+Tỉ lệ trùng khớp đơn thuần dễ gây hiểu nhầm: chiến lược luôn đoán ``Nhẹ'' đã đạt 63\% trên tập kiểm tra. Vì vậy nhóm sử dụng \textbf{hệ số Cohen's Kappa có trọng số tuyến tính}, loại trừ phần trùng do ngẫu nhiên và phạt nặng hơn khi lệch hai mức:
+\begin{equation}
+    \kappa_w = 1 - \frac{\sum_{i,j} w_{ij} O_{ij}}{\sum_{i,j} w_{ij} E_{ij}}, \qquad w_{ij} = \frac{|i-j|}{k-1}
+\end{equation}
+trong đó $O$ là ma trận tần suất quan sát, $E$ là ma trận tần suất kỳ vọng nếu hai bên độc lập, $k = 3$.
+
+\subsection{Làm thế nào: hiệu chỉnh tham số luật}
+Chương trình \texttt{tune\_severity\_rules.py} duyệt \textbf{78.732 tổ hợp} tham số trên tập hiệu chỉnh và chọn tổ hợp có $\kappa_w$ lớn nhất. Ngoài ra, theo tiêu chí nhóm thống nhất, hai điều chỉnh được đặt thủ công:
+\begin{itemize}
+    \item trọng số \textbf{mất bộ phận = 3}, tức luôn xếp Nặng (giá trị học được là 2);
+    \item \textbf{quy tắc bổ sung}: ảnh có $\geq 4$ loại hư hỏng (kể cả vùng nghi ngờ) và có mất bộ phận thì xếp Nặng, áp dụng cho ảnh chụp toàn xe bị va chạm mạnh. Đây là giả định của nhóm, chưa được giám định viên xác nhận.
+\end{itemize}
+
+\subsection{Kết quả}
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh các phương pháp ước lượng mức độ trên tập kiểm tra}
+    \label{tab:rule}
+    \begin{tabularx}{\textwidth}{Xcc}
+        \toprule
+        \textbf{Phương pháp} & \textbf{test (100 ảnh)} & \textbf{wide\_test (18 ảnh)} \\
+        \midrule
+        Luật ban đầu & 34\%, $\kappa$ 0,23 & -- \\
+        Luật hiệu chỉnh (chưa điều chỉnh thủ công) & 53\%, $\kappa$ 0,31 & -- \\
+        \textbf{Luật hiện tại} & \textbf{51\%, $\kappa$ 0,28} & \textbf{55,6\%, $\kappa$ 0,32} \\
+        Luôn đoán ``Nhẹ'' & 63\%, $\kappa$ 0 & -- \\
+        Giới hạn trên (phát hiện hoàn hảo + luật hiện tại) & 62\%, $\kappa$ 0,33 & -- \\
+        Mức đồng thuận giữa các thành viên & $\kappa$ 0,35 & $\kappa$ 0,56 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+Bộ tham số hiện tại: trọng số móp 1, vỡ kính 1, mất bộ phận 3, các loại còn lại 0; hệ số $s = 2$; điểm $\le 1$ là Nhẹ, bằng 2 là Trung bình, $\geq 3$ là Nặng. Tỉ lệ lệch không quá một mức đạt 93\% (test) và 88,9\% (wide\_test). Ngay cả khi mô hình phát hiện hoàn hảo, luật cũng chỉ đạt 62\%; điều này cho thấy giới hạn chính nằm ở tính chủ quan của nhãn mức độ.
+
+% -----------------------------------------------------------------
+\section{Các thử nghiệm cải tiến}
+
+\subsection{Đã làm gì và làm thế nào}
+Nhóm thử một số hướng cải tiến chất lượng phát hiện và ước lượng mức độ. Mỗi hướng được đo trên cùng tập dữ liệu và so sánh với cấu hình hiện tại trước khi quyết định có áp dụng hay không (Bảng~\ref{tab:try}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các thử nghiệm cải tiến và quyết định}
+    \label{tab:try}
+    \begin{tabularx}{\textwidth}{p{3.6cm}Xp{2.2cm}}
+        \toprule
+        \textbf{Thử nghiệm} & \textbf{Kết quả} & \textbf{Quyết định} \\
+        \midrule
+        Suy luận ở imgsz 960 (mô hình huấn luyện ở 640) & Mask mAP50 giảm từ 0,430 xuống 0,382; cải thiện một số ảnh nhưng làm sai ảnh khác & Giữ 640 \\
+        Test-Time Augmentation & Ultralytics không áp dụng TTA cho mô hình phân đoạn, kết quả không đổi & Không sử dụng \\
+        Random Forest học mức độ từ đặc trưng (383 nhãn) & $\kappa$ 0,38 khi kiểm tra chéo nhưng chỉ 34\%, $\kappa$ 0,23 trên tập kiểm tra (quá khớp) & Không sử dụng \\
+        Một người gán nhãn thay cho cả nhóm & Mức đồng thuận giữa người gán thấp, nhãn của một người phản ánh thiên lệch cá nhân & Giữ nhiều người gán \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Kết quả}
+Kết quả cho thấy thay đổi cách suy luận không đủ để cải thiện chất lượng phân đoạn; muốn vùng phân đoạn chính xác hơn cần huấn luyện lại (ví dụ với YOLOv8s-Seg hoặc kích thước đầu vào lớn hơn). Các thử nghiệm không thành công được ghi nhận đầy đủ trong \texttt{reports/limitations.md}.
+
+% -----------------------------------------------------------------
+\section{Hoàn thiện hệ thống theo Extended level 3}
+
+Mỗi chức năng bổ sung dưới đây được trình bày theo trình tự: vấn đề, cách làm và kết quả.
+
+\subsection{Phân tích lại với ngưỡng mới}
+\paragraph{Vấn đề.} Phiên bản trước yêu cầu tạo phiên mới và tải ảnh lên lại khi thay đổi ngưỡng độ tin cậy.
+\paragraph{Cách giải quyết.} Hệ thống bổ sung chức năng phân tích lại (\texttt{POST /case/<mã>/reanalyze}): chạy lại trên ảnh gốc đã lưu và cập nhật chính trường hợp đó. Theo yêu cầu của nhóm, định dạng xuất JSON/HTML được lược bỏ, chỉ giữ CSV.
+\paragraph{Kết quả.} Ca kiểm thử ứng dụng web (TC09) xác nhận chức năng phân tích lại hoạt động đúng.
+
+\subsection{Cảnh báo cần kiểm tra thủ công}
+\paragraph{Đã làm gì.} Mỗi ảnh và mỗi trường hợp có danh sách lý do cụ thể, mỗi lý do gắn với một kiểu lỗi đã quan sát trong thực nghiệm:
+\begin{itemize}
+    \item không có vùng chắc chắn (khả năng bỏ sót);
+    \item vùng nghi ngờ làm thay đổi kết luận;
+    \item một vùng chiếm hơn 50\% ảnh (phân đoạn tràn hoặc ảnh quá cận);
+    \item mức độ dựa trên vùng có độ tin cậy $< 0{,}4$;
+    \item mức Nặng, hoặc mức do quy tắc bổ sung quyết định;
+    \item ảnh có độ phân giải thấp, mờ, quá tối hoặc quá sáng;
+    \item các góc chụp, hoặc cùng một bộ phận, được đánh giá chênh nhau $\geq 2$ mức.
+\end{itemize}
+\paragraph{Làm thế nào.} Độ nét được đo bằng phương sai của ảnh sau toán tử Laplacian (cảnh báo khi $< 30$); độ sáng là giá trị xám trung bình (quá tối khi $< 40$, quá sáng khi $> 225$).
+
+\subsection{Nhận diện bộ phận xe và hợp nhất theo bộ phận}
+\paragraph{Làm thế nào.} Một mô hình YOLOv8n-Seg thứ hai được huấn luyện trên dữ liệu \textbf{carparts-seg} của Ultralytics (23 lớp bộ phận). Mỗi vùng hư hỏng $D$ được gán bộ phận $P$ có tỉ lệ chồng lấn $|D \cap P| / |D| \geq 20\%$ lớn nhất. Các vùng chắc chắn được gộp theo bộ phận qua mọi góc chụp; bộ phận được đánh giá chênh nhau từ 2 mức trở lên giữa các ảnh được đánh dấu mâu thuẫn.
+
+\paragraph{Vấn đề gặp phải.} Mô hình bộ phận đạt Mask mAP50 \textbf{0,691}. Tuy nhiên, thử nghiệm trên 38 ảnh thực tế cho thấy cụm đèn vỡ thường bị mô hình bộ phận phân đoạn chung vào cản xe (Hình~\ref{fig:parts}), dẫn tới kết luận sai ``bể đèn ở cản trước''. Ngoài ra, 26\% vùng không xác định được bộ phận, và dữ liệu bộ phận không có lớp tai xe (chắn bùn).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/parts_1.jpg}
+    \caption{Vùng hư hỏng (trái) và mask bộ phận (phải): cụm đèn vỡ bị phân đoạn chung vào cản trước}
+    \label{fig:parts}
+\end{figure}
+
+\paragraph{Cách giải quyết.} Bổ sung ràng buộc theo loại hư hỏng: bể đèn chỉ được gán vào bộ phận đèn, vỡ kính chỉ vào kính hoặc gương; khi không có bộ phận phù hợp, hệ thống chỉ ghi vị trí ``gần \textit{tên bộ phận}''. Mất bộ phận luôn được ghi theo vị trí vì bộ phận đó không còn trên ảnh. Nguyên tắc chung là \textbf{không đưa ra kết luận vượt quá bằng chứng hình ảnh}.
+\paragraph{Kết quả.} Sau điều chỉnh, 15/72 vùng được ghi theo vị trí; tỉ lệ không xác định vẫn là 26\%, chủ yếu ở ảnh chụp cận cảnh.
+
+\subsection{Báo cáo bằng chứng}
+\paragraph{Đã làm gì và làm thế nào.} Trang kết quả được bổ sung chức năng in / lưu PDF sử dụng tính năng in của trình duyệt và định dạng CSS riêng cho bản in: trang đầu gồm tổng hợp và cảnh báo, mỗi góc chụp bắt đầu một trang mới với ảnh mask và bảng vùng (Hình~\ref{fig:websum}, Hình~\ref{fig:webshot}).
+\paragraph{Kết quả.} Chức năng được kiểm tra bằng cách xuất một trường hợp hai ảnh qua trình duyệt Microsoft Edge.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/web_result_summary.jpg}
+    \caption{Phần tổng hợp của trang kết quả: mức độ chung, cảnh báo kiểm tra thủ công, bảng theo bộ phận}
+    \label{fig:websum}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/web_result_shot.jpg}
+    \caption{Kết quả chi tiết một góc chụp: ảnh gốc, ảnh mask, bảng vùng có bộ phận và căn cứ tính điểm}
+    \label{fig:webshot}
+\end{figure}
+
+% -----------------------------------------------------------------
+\section{Học mức độ trực tiếp từ ảnh và rà soát luật}
+\label{sec:cls}
+
+\subsection{Đã làm gì và làm thế nào}
+Thí nghiệm nhằm trả lời câu hỏi: việc gán thêm nhãn mức độ và huấn luyện mô hình có cải thiện kết quả so với luật hay không. Thay vì gán nhãn toàn bộ dữ liệu, nhóm thực hiện thí nghiệm có kiểm soát:
+\begin{itemize}
+    \item tạo 4 bộ \texttt{train1--4}, mỗi bộ 500 ảnh của tập train, không trùng với các tập đã có;
+    \item xây dựng văn bản tiêu chí gán nhãn theo mức can thiệp sửa chữa: sơn, đánh bóng / gò, thay chi tiết nhỏ / thay bộ phận lớn;
+    \item huấn luyện YOLOv8n-cls (phân loại ảnh, imgsz 320) với 500, 1.000 và 1.962 ảnh có nhãn (\texttt{train\_severity\_cls.py}). Tập \texttt{part} dùng để chọn epoch; đánh giá trên đúng tập \texttt{test} và \texttt{wide\_test} như luật.
+\end{itemize}
+
+\subsection{Vấn đề gặp phải và cách giải quyết}
+\begin{enumerate}
+    \item \textbf{Thiếu bộ nhớ RAM:} lần huấn luyện đầu dừng do lỗi cấp phát bộ nhớ của OpenCV, vì mỗi tiến trình nạp dữ liệu giải mã ảnh gốc độ phân giải lớn. Giải pháp là nạp dữ liệu trong một tiến trình (\texttt{workers=0}).
+    \item \textbf{Thiếu bộ nhớ ảo khi hiệu chỉnh lại luật:} do các ứng dụng khác chiếm bộ nhớ; thí nghiệm được chạy lại sau khi giải phóng tài nguyên.
+    \item \textbf{Độ lệch giữa người gán:} tỉ lệ nhãn Trung bình/Nặng của các thành viên chênh nhau đến hai lần. Đây được ghi nhận là yếu tố giới hạn kết quả.
+\end{enumerate}
+
+\subsection{Kết quả}
+\begin{table}[htbp]
+    \centering
+    \caption{Học mức độ trực tiếp từ ảnh so với luật (tỉ lệ trùng khớp, Kappa)}
+    \label{tab:cls}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Phương pháp} & \textbf{test (100 ảnh)} & \textbf{wide\_test (18 ảnh)} \\
+        \midrule
+        Luật hiện tại & 51\%, $\kappa$ 0,28 & 55,6\%, $\kappa$ 0,32 \\
+        YOLOv8n-cls, 500 ảnh & \textbf{68\%, $\kappa$ 0,39} & 50\%, $\kappa$ 0,31 \\
+        YOLOv8n-cls, 1.000 ảnh & 69\%, $\kappa$ 0,39 & 50\%, $\kappa$ 0,21 \\
+        YOLOv8n-cls, 1.962 ảnh & 65\%, $\kappa$ 0,29 & 55,6\%, $\kappa$ 0,32 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\begin{itemize}
+    \item Trên ảnh VehiDE, học trực tiếp từ ảnh vượt luật ($\kappa$ 0,39 so với 0,28), cao hơn cả mức đồng thuận giữa các thành viên. Phân bố dự đoán của mô hình 500 ảnh (63/30/7 cho Nhẹ/Trung bình/Nặng) sát với nhãn thật (63/29/6).
+    \item Tăng số nhãn không cải thiện kết quả: mô hình 1.962 ảnh có xu hướng dự đoán ``Nhẹ'' (81/100 ảnh). Với nhãn có độ lệch giữa người gán, thêm dữ liệu đồng nghĩa với thêm nhiễu.
+    \item Trên ảnh chụp toàn xe, mô hình không vượt luật; tuy nhiên tập này chỉ có 18 ảnh nên chưa đủ để kết luận.
+\end{itemize}
+Hệ thống tiếp tục sử dụng luật làm kết quả chính vì luật giải thích được căn cứ và ổn định hơn; thí nghiệm được giữ lại làm phần so sánh (\texttt{reports/severity\_cls.md}).
+
+\subsection{Rà soát luật: vấn đề, cách giải quyết và kết quả}
+Khi rà soát bảng trọng số, nhóm nhận thấy ngưỡng ``lớn'' của vỡ kính là $2 \times 84{,}33\% = 168{,}66\%$ diện tích ảnh, không thể đạt được; do đó kính vỡ tối đa chỉ ở mức Trung bình. Phương án sửa luật (dùng phân vị gốc khi ngưỡng vượt 100\%) làm kết quả trên tập \texttt{test} giảm từ 51\% xuống 49\%. Hai ảnh bị thay đổi đều là ảnh chụp cận một tấm kính nứt chiếm 99--100\% khung hình, được nhóm đánh giá ở mức Trung bình. Vì vậy quy định ``kính vỡ tối đa Trung bình'' phù hợp với nhãn và được giữ nguyên; tài liệu được cập nhật tương ứng.
+
+Hiệu chỉnh lại luật trên 2.345 nhãn (383 + 1.962, gấp 6 lần lần trước) cho kết quả \textbf{trùng với bộ tham số hiện tại}, cho thấy luật ổn định (\texttt{reports/rule\_tuning\_v2.md}).
+
+% -----------------------------------------------------------------
+\section{Kiểm thử và tổng hợp kết quả}
+\label{sec:test}
+
+\subsection{Đã làm gì và làm thế nào}
+Chương trình \texttt{run\_test\_cases.py} chạy tự động các ca kiểm thử theo yêu cầu đề tài trên ảnh thật (ảnh chọn ngẫu nhiên với seed cố định) và ghi kết quả thực tế vào \texttt{reports/test\_cases.md}.
+
+\subsection{Kết quả}
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả kiểm thử tự động}
+    \label{tab:test}
+    \begin{tabularx}{\textwidth}{lp{3.6cm}Xl}
+        \toprule
+        \textbf{Mã} & \textbf{Ca kiểm thử} & \textbf{Kết quả thực tế} & \textbf{Đánh giá} \\
+        \midrule
+        TC01 & Xe bị móp & Phát hiện móp (0,37), trầy (0,36); mức Nhẹ & Đạt \\
+        TC02 & Xe trầy xước & Vết trầy chỉ ở dạng nghi ngờ (0,15) & Một phần \\
+        TC03 & Vỡ kính & Phát hiện vỡ kính, độ tin cậy 0,86 & Đạt \\
+        TC04 & Nhiều loại hư hỏng & Rách chắc chắn, mất bộ phận nghi ngờ & Một phần \\
+        TC05 & Xe không hư hỏng & Chỉ một vùng nghi ngờ; mức chính ``không phát hiện'' & Đạt \\
+        TC06a/b & Ảnh chất lượng thấp & Cảnh báo độ phân giải thấp, mờ, quá tối & Đạt \\
+        TC07 & Ảnh không hợp lệ & Báo lỗi riêng từng tệp, các ảnh khác vẫn được xử lý & Đạt \\
+        TC08 & Nhiều ảnh một trường hợp & Mức từng ảnh và mức chung đúng luật & Đạt \\
+        TC09 & Ứng dụng web & Đúng mã HTTP, tải CSV, phân tích lại, mã sai trả 404 & Đạt \\
+        TC10 & Gán và gộp theo bộ phận & Gán đúng, ghi theo vị trí, gộp hai ảnh, đánh dấu mâu thuẫn & Đạt \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+Kết quả: \textbf{9/11 ca đạt, 2 ca đạt một phần, không có ca không đạt}. Hai ca đạt một phần do vùng hư hỏng nhỏ có độ tin cậy thấp; đây là hạn chế về recall của mô hình, không phải lỗi chương trình.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/tc03.jpg}
+    \caption{Ca TC03: ảnh gốc (trái) và kết quả phát hiện vỡ kính với độ tin cậy 0,86 (phải)}
+    \label{fig:tc03}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/crash.jpg}
+    \caption{Ảnh tai nạn chụp toàn xe: hệ thống phát hiện mất bộ phận (0,83) và móp trên nắp capo, xếp mức Nặng kèm cảnh báo cần giám định viên xác nhận}
+    \label{fig:crash}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổng hợp kết quả chính}
+    \label{tab:tonghop}
+    \begin{tabularx}{\textwidth}{Xl}
+        \toprule
+        \textbf{Hạng mục} & \textbf{Kết quả} \\
+        \midrule
+        Mô hình phân đoạn hư hỏng (val 2.324 ảnh) & Mask mAP50 0,430; mAP50-95 0,230 \\
+        Mô hình bộ phận xe (val carparts-seg) & Mask mAP50 0,691; mAP50-95 0,549 \\
+        Mức độ so với nhãn nhóm, ảnh VehiDE & 51\%, $\kappa$ 0,28; lệch $\le 1$ mức 93\% \\
+        Mức độ, ảnh tai nạn từ Internet & 55,6\%, $\kappa$ 0,32; lệch $\le 1$ mức 88,9\% \\
+        Học mức độ từ ảnh (thí nghiệm) & tốt nhất 68\%, $\kappa$ 0,39 trên ảnh VehiDE \\
+        Kiểm thử & 9/11 đạt, 2 đạt một phần \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------
+\section{Kết luận}
+
+\subsection{Kết quả đạt được}
+Đề tài đã xây dựng hệ thống hoàn chỉnh từ dữ liệu đến ứng dụng: khảo sát và chuyển đổi chính xác dữ liệu, tinh chỉnh YOLOv8n-Seg, ước lượng mức độ có căn cứ giải thích, nhận diện bộ phận và hợp nhất nhiều góc chụp, cảnh báo kiểm tra thủ công và báo cáo bằng chứng. Mức độ ước lượng phù hợp với nhãn trong khoảng một nửa số trường hợp, gần với mức đồng thuận giữa con người, nên hệ thống phù hợp với vai trò \textbf{hỗ trợ sàng lọc}, không thay thế giám định viên.
+
+\subsection{Hạn chế}
+\begin{itemize}
+    \item Recall thấp với vết trầy, rách nhỏ; ở ngưỡng 0,25, mô hình bỏ sót 13\% ảnh val.
+    \item Dữ liệu VehiDE chủ yếu là ảnh cận cảnh; ảnh chụp toàn xe dễ bị đánh giá nhẹ hơn thực tế.
+    \item Diện tích được tính so với khung ảnh, chưa so với kích thước phương tiện.
+    \item Nhãn mức độ do sinh viên gán, mức đồng thuận thấp ($\kappa$ 0,35); trọng số mất bộ phận và quy tắc bổ sung là giả định của nhóm.
+    \item Dữ liệu bộ phận thiếu lớp tai xe, nóc xe; việc gộp theo tên bộ phận chưa loại được vùng trùng lặp.
+\end{itemize}
+
+\subsection{Bài học kinh nghiệm}
+\begin{enumerate}
+    \item Kiểm tra dữ liệu trước khi sử dụng giúp tránh các lỗi ghép nhãn không có cảnh báo.
+    \item Cần duy trì tập kiểm tra tách biệt và lựa chọn độ đo phù hợp (Kappa thay cho tỉ lệ trùng khớp) để tránh đánh giá lạc quan.
+    \item Các thử nghiệm không thành công cần được đo đạc và ghi nhận đầy đủ làm căn cứ cho quyết định.
+    \item Hệ thống không nên đưa ra kết luận vượt quá bằng chứng hình ảnh.
+    \item Với nhãn chủ quan, chất lượng nhãn quan trọng hơn số lượng nhãn.
+\end{enumerate}
+
+\subsection{Hướng phát triển}
+Bổ sung ảnh chụp toàn xe có polygon để huấn luyện lại và so sánh với YOLOv8s-Seg; tính diện tích hư hỏng so với kích thước phương tiện; thu thập nhãn mức độ từ giám định viên; sử dụng dữ liệu bộ phận đầy đủ lớp hơn và đối chiếu vị trí giữa các góc chụp.
+
+% -----------------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{thebibliography}{9}
+    \bibitem{yolo} J. Redmon, S. Divvala, R. Girshick, A. Farhadi, ``You Only Look Once: Unified, Real-Time Object Detection,'' \textit{CVPR}, 2016.
+    \bibitem{yolov8} G. Jocher, A. Chaurasia, J. Qiu, ``Ultralytics YOLOv8,'' 2023. \url{https://github.com/ultralytics/ultralytics}
+    \bibitem{docs} Ultralytics, ``YOLOv8 -- Documentation.'' \url{https://docs.ultralytics.com/models/yolov8/}
+    \bibitem{carparts} Ultralytics, ``Carparts Segmentation Dataset.'' \url{https://docs.ultralytics.com/datasets/segment/carparts-seg/}
+    \bibitem{yolact} D. Bolya, C. Zhou, F. Xiao, Y. J. Lee, ``YOLACT: Real-time Instance Segmentation,'' \textit{ICCV}, 2019.
+    \bibitem{cohen} J. Cohen, ``Weighted kappa: Nominal scale agreement with provision for scaled disagreement or partial credit,'' \textit{Psychological Bulletin}, 70(4), 1968.
+    \bibitem{landis} J. R. Landis, G. G. Koch, ``The Measurement of Observer Agreement for Categorical Data,'' \textit{Biometrics}, 33(1), 1977.
+    \bibitem{vehide} VehiDE -- Vehicle Damage Dataset. % ĐIỀN tên bài báo / đường dẫn nguồn dữ liệu
+    \bibitem{opencv} OpenCV Documentation. \url{https://docs.opencv.org/}
+\end{thebibliography}
+
+% -----------------------------------------------------------------
+\clearpage
+\appendix
+\section{Phụ lục: Cấu trúc mã nguồn và lệnh chạy}
+\begin{verbatim}
+VehicleDamageProject/
+  app/            Flask web: app.py, services/ (detection, severity, report)
+  scripts/        inspect_dataset, convert_via_to_yolo, validate_dataset,
+                  visualize_annotations, train, evaluate, tune_confidence,
+                  label_severity, tune_severity_rules, train_severity_cls,
+                  run_test_cases
+  models/trained/ yolov8n_seg (hu hong), parts_yolov8n_seg (bo phan)
+  dataset/        nhan YOLO + data.yaml
+  labeling/       cong cu va nhan muc do cua nhom
+  reports/        bao cao: dataset_analysis, model_evaluation, rule_tuning,
+                  test_cases, limitations, progress_log, ...
+\end{verbatim}
+Chạy web (không cần huấn luyện lại):
+\begin{verbatim}
+git clone https://github.com/NDuckHoang/Vehicle-Damage-Dectection.git
+cd Vehicle-Damage-Dectection
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe app\app.py      # mo http://127.0.0.1:5000
+\end{verbatim}
+
+\end{document}

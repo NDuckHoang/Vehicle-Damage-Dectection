@@ -136,3 +136,20 @@ tr.suspect .badge { opacity: .55; }
   .brand small { display: none; }
   .hero { padding: 22px; } .panel { padding: 16px; }
 }
+
+/* ---------- Ban in / Luu PDF (bao cao bang chung): Ctrl+P hoac nut "In / Lưu PDF" ---------- */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .topbar, .downloads, .reanalyze, .lightbox, .alert-success { display: none !important; }
+  .print-only { display: block; color: #333; }
+  .container { max-width: none; padding: 0; margin: 0; }
+  .panel { box-shadow: none; border: 1px solid #ccc; padding: 12px; margin-bottom: 10px; }
+  .shot { break-before: page; }                 /* moi goc chup bat dau trang moi */
+  .compare { grid-template-columns: 1fr 1fr; }  /* giu 2 anh canh nhau ca khi giay hep */
+  .compare figure, tr, .card, .review-box { break-inside: avoid; }
+  .compare img { cursor: default; }
+  .table-wrap { overflow: visible; }
+  a { color: inherit; text-decoration: none; }
+}

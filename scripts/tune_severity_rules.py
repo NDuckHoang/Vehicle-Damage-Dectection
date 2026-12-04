@@ -111,7 +111,9 @@ def main():
     args = ap.parse_args()
     cfg = sv.load_config()
     has = lambda s: (LABEL_DIR / s / "responses").is_dir() and any((LABEL_DIR / s / "responses").glob("*.csv"))
-    groups = [["part1", "part2", "part3", "part4"]] + ([[args.extra_tune]] if has(args.extra_tune) else [])
+    train_sets = ["train1", "train2", "train3", "train4"]  # nhan moi tren anh tap train VehiDE
+    groups = ([["part1", "part2", "part3", "part4"]] + ([train_sets] if all(map(has, train_sets)) else [])
+              + ([[args.extra_tune]] if has(args.extra_tune) else []))
     tune_sets = [s for g in groups for s in g]
     test_sets = [s for s in ("test", args.extra_test) if has(s)]
     paths = image_paths(tune_sets + test_sets)

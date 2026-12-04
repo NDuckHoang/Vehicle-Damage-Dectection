@@ -24,7 +24,7 @@ Ví dụ (các ảnh thử trên web demo):
 
 | Ảnh | Lỗi của model | Hệ quả |
 |---|---|---|
-| Đầu xe bẹp (ảnh tai nạn đầu tiên) | Chỉ **chắc chắn** 3 vùng nhỏ (khoảng 10% ảnh); đèn vỡ, cản bung chỉ ở dạng nghi ngờ (confidence 0,16–0,21) | Ban đầu bị xếp "Trung bình". Đã thêm quy tắc chuyên gia (mục 3) |
+| Đầu xe bẹp (ảnh tai nạn đầu tiên) | Chỉ **chắc chắn** 3 vùng nhỏ (khoảng 10% ảnh); đèn vỡ, cản bung chỉ ở dạng nghi ngờ (confidence 0,16–0,21) | Ban đầu bị xếp "Trung bình". Đã thêm quy tắc bổ sung (mục 3) |
 | Đầu xe mất cản, đèn, tai xe | Nhận đúng "mất bộ phận" nhưng **tô thiếu** (13% ảnh) | Ban đầu "Trung bình"; nay "Nặng" nhờ đặt trọng số mất bộ phận = 3 |
 | Hai cánh cửa bị móp (`April-5-automotive-training.webp`, nhóm chấm Nhẹ) | **Tô thừa** vùng móp lên gần hết hông xe (70% ảnh) | Bị xếp "Nặng", trong khi đúng ra có thể là Trung bình. **Luật không sửa được**, vì lỗi nằm ở model |
 
@@ -44,7 +44,7 @@ Cùng một vết móp, chụp gần thì chiếm nhiều phần ảnh, chụp x
 ### 2.5. Một số tham số được đặt bằng tay
 Hai điều chỉnh không học từ nhãn, mà đặt theo tiêu chí của nhóm và các ảnh thử nghiệm:
 - **Mất bộ phận luôn Nặng** (trọng số 3, luật học được là 2): tập kiểm tra giảm từ 53% xuống 51%.
-- **Quy tắc chuyên gia:** ≥ 4 loại hư hỏng (kể cả vùng nghi ngờ) và có mất bộ phận thì Nặng. Kích hoạt ở 8/383 ảnh `part`, 0/100 ảnh `test`.
+- **Quy tắc bổ sung:** ≥ 4 loại hư hỏng (kể cả vùng nghi ngờ) và có mất bộ phận thì Nặng. Kích hoạt ở 8/383 ảnh `part`, 0/100 ảnh `test`.
 
 Kiểm tra trên 18 ảnh Internet (đo **sau** khi đặt hai điều chỉnh, không chỉnh thêm theo tập này): luật có chỉnh tay đạt 55,6% / Kappa 0,32, còn luật học thuần đạt 50,0% / Kappa 0,12. Trên ảnh VehiDE, cái giá là 53% → 51%. Hai điều chỉnh **có ích cho ảnh thực tế**, nhưng 18 ảnh còn ít, và có thể có 1–2 ảnh trùng với ảnh đã dùng khi đặt điều chỉnh.
 
